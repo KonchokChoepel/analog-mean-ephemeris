@@ -210,9 +210,10 @@ function natalOf(s, ord) {
 }
 function returnsIn(s, y, n) {
   const ms = monthsOf(s, y), y0 = start(s, y), len = start(s, y + 1) - y0, out = [];
-  if (n.ic) { if (len === s.d + 1) out.push(y0 + s.d); return out; }
+  if (n.ic) { out.push(y0 + (len === s.d + 1 ? s.d : s.d - 1)); return out; }   /* born on the intercalary day: in a short year, its last day */
   const cum = [0]; for (const m of ms) cum.push(cum[cum.length - 1] + m);
-  for (const i of (s.code === "FD" ? [n.mi, n.mi + 12, n.mi + 24] : [n.mi])) if (n.pos <= ms[i]) out.push(y0 + cum[i] + n.pos - 1);
+  /* a birth from another era can fall on a day its month no longer has: the return falls on the month's last day */
+  for (const i of (s.code === "FD" ? [n.mi, n.mi + 12, n.mi + 24] : [n.mi])) out.push(y0 + cum[i] + Math.min(n.pos, ms[i]) - 1);
   return out;
 }
 function phase(s, natOrd, ord) {
