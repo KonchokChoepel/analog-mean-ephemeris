@@ -16,6 +16,9 @@
 --gold:#BA8E08;--goldInk:light-dark(#8a6a06,#e2b73a);--band:light-dark(#BA8E08,#3a2d05);--bandInk:light-dark(#ffffff,#f7e9bd);
 --red:light-dark(#b3261e,#ff7a70);--rule:light-dark(#e6dfcd,#3a342a);--field:light-dark(#fffdf7,#1f1b12);--tint:light-dark(#fbf3da,#2a220c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-mode=light]{color-scheme:light}:root[data-mode=dark]{color-scheme:dark}
+:root[data-mode=night]{color-scheme:dark;--bg:#000;--ink:#ff5b4d;--quiet:#b8362b;--gold:#9e1d14;--goldInk:#ff7a6b;--band:#1a0000;--bandInk:#ff6a5c;--red:#ff3b2f;--rule:#3d0b07;--field:#0d0000;--tint:#260502}
+:root[data-mode=night] .result{box-shadow:none;border:1px solid var(--rule)}:root[data-mode=night] button.on{color:#000}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 .band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
@@ -42,6 +45,7 @@ input,select{font:16px Inter,sans-serif;color:var(--ink);background:var(--field)
 input:focus,select:focus,button:focus{outline:3px solid var(--gold);outline-offset:2px}
 button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--gold);background:transparent;color:var(--goldInk);cursor:pointer;white-space:nowrap}
 button.on{background:var(--gold);color:#fff}
+.tools{display:flex;flex-wrap:wrap;gap:10px}
 .seg{display:flex;gap:0}.seg button{border-radius:0}.seg button:first-child{border-radius:8px 0 0 8px}.seg button:last-child{border-radius:0 8px 8px 0;margin-left:-1px}
 .note{font-size:13px;color:var(--quiet);margin:10px 0 0}
 .set.nat{margin-top:14px}.natnote{font-size:14px;color:var(--quiet);margin:0;align-self:center}
@@ -59,7 +63,7 @@ h2{font:600 20px/1.2 Inter,sans-serif;margin:0}
 .dt{font:300 40px/1.1 "Inter Tight",Inter,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
 .box.m1 .dt{font-weight:500}.box.ny .dt{color:var(--red);font-weight:500}
 .sub{font-size:13px;color:var(--quiet);min-height:1.5em}
-.foot{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;column-gap:6px}.foot .mx{margin-left:auto}
 .asp{margin-right:6px;color:var(--goldInk);opacity:1}.asp .gl{margin:0 0 0 1px;color:inherit}
 .mx{font-size:11.5px;color:var(--quiet);opacity:.7;white-space:nowrap;font-variant-numeric:tabular-nums}.mx .gl{margin:0 0 0 2px;color:inherit}
 .sky{font-size:13px;margin:2px 0 1px}.sky b{font-weight:600;color:var(--goldInk)}.sky .ms{white-space:nowrap;margin-left:4px;color:var(--ink)}
@@ -122,8 +126,13 @@ body.emp .s,body:not(.emp) .e{display:none}
 
     <div class="bar">
       <h2 id="h-one">The eight cycles</h2>
-      <div class="seg" role="group" aria-label="Edition">
-        <button id="ed-std">Standard</button><button id="ed-emp">Empirical</button>
+      <div class="tools">
+        <div class="seg" role="group" aria-label="Edition">
+          <button id="ed-std">Standard</button><button id="ed-emp">Empirical</button>
+        </div>
+        <div class="seg" role="group" aria-label="Theme">
+          <button data-m="auto">Auto</button><button data-m="light">Light</button><button data-m="dark">Dark</button><button data-m="night" title="red on black, to keep your eyes adapted to the night sky">Night</button>
+        </div>
       </div>
     </div>
     <div class="grid" id="one"></div>
@@ -381,6 +390,14 @@ $("tz").addEventListener("change", e => { st.tz = e.target.value; save(); render
 for (const id of ["dd", "mm", "yy", "era", "time", "bd", "bm", "by", "bera", "bt"]) $(id).addEventListener("input", render);
 $("bclear").addEventListener("click", () => { for (const id of ["bd", "by", "bt"]) $(id).value = ""; $("bm").value = ""; $("bera").value = "CE"; render(); });
 $("now").addEventListener("click", () => { for (const id of ["dd", "yy", "time"]) $(id).value = ""; $("mm").value = ""; $("era").value = "CE"; render(); });
+let mode = "auto";
+try { mode = localStorage.getItem("ame-mode") || "auto"; } catch (e) {}
+function applyMode() {
+  if (mode === "auto") document.documentElement.removeAttribute("data-mode"); else document.documentElement.setAttribute("data-mode", mode);
+  for (const b of document.querySelectorAll("[data-m]")) b.classList.toggle("on", b.dataset.m === mode);
+}
+for (const b of document.querySelectorAll("[data-m]")) b.addEventListener("click", () => { mode = b.dataset.m; try { localStorage.setItem("ame-mode", mode); } catch (e) {} applyMode(); });
+applyMode();
 $("ed-std").addEventListener("click", () => { st.ed = "std"; save(); render(); });
 $("ed-emp").addEventListener("click", () => { st.ed = "emp"; save(); render(); });
 $("copy").addEventListener("click", async () => {
