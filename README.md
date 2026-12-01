@@ -4,6 +4,8 @@
 
 By Aidan John Walsh.
 
+*In memory of Rod Suskin, astrologer and sangoma, my teacher.*
+
 ![The cover of the A3 pack](docs/img/a3_cover.png)
 
 Thirty-six calendars: the Moon, Mercury, Venus, the Sun, Mars, Jupiter, Saturn and the Lunar Nodes, and every pair of them. Each counts its mean cycle in whole days, with an intercalary day and a self-correcting hour step that keep it true for a lifetime. You cross off one box a day; the backs of the sheets tell you, without arithmetic, where every cycle stands on any date. The calendars exist to date an empirical journal, so that patterns can be counted from first principles, as the Babylonian astronomers counted them.
