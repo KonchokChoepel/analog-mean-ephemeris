@@ -28,6 +28,7 @@ c.setFont('DejaVuSans',8); c.drawString(M,y-h2-11,'Mercury–Sun: Mercury’s pl
 y-=h2+28
 items=['<b>The A3 pack</b>: 36 calendars with their tables, the method, a history of the method, seven almanacs and the journal.',
        '<b>The A4 home set</b>: the 36 calendars in black and white, a two-page calibration guide and the journal.',
+       '<b>Reading a degree</b>: the share of the month gone, (day − 1) ÷ days in the month × 30, on every sheet. The Moon to about 1°: the Moon tables of the companion Heliomeridial Chart.',
        '<b>Open</b>: CC BY-SA 4.0 for the pages, GPL-3.0 for the code that builds and checks every one of them.']
 for t in items: y-=para(c,'· '+t,M,y,W-2*M,size=9.5,leading=12.5)+3
 c.setFont('DejaVuSans-Bold',11); c.drawCentredString(W/2,M+16,'github.com/KonchokChoepel/analog-mean-ephemeris')

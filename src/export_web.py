@@ -13,18 +13,12 @@ import numpy as np
 import engine2 as E, ledger as Lg
 
 LO, HI = -5000, 3000              # astronomical years covered (5001 BCE .. 3000 CE)
-MOON_K0 = 419 * 12               # engine Moon-month index 0 is the Moon sheet's year -419, month 1
+MOON_K0 = (E.MOON_BACK - 1) * 12  # engine Moon-month index 0 is the Moon sheet's earliest year, month 1
 
 
 def months_at(s, jd):
-    """the month-length rule: 30-degree transits sized by the orbit at jd (as ledger.months_hold_until)"""
-    b = s['code'][0]; tt = E.T(jd)
-    e0, e1, w0, w1 = E.ORBIT[b]; e = e0 + e1 * tt; w = (w0 + w1 * tt) % 360
-    start = (E.EXALT[b] // 30) * 30
-    th = np.radians(start + 30 * np.arange(13)); nu = th - np.radians(w)
-    Ea = np.arctan2(np.sqrt(1 - e * e) * np.sin(nu), e + np.cos(nu)); M = Ea - e * np.sin(Ea)
-    dM = np.diff(np.unwrap(M)); dM = np.where(dM < 0, dM + 2 * np.pi, dM)
-    return [int(x) for x in E.cumround(dM / (2 * np.pi) * s['des']['d'])]
+    """the month-length rule, sized by the orbit at jd (engine2.apsidal_months)"""
+    return E.apsidal_months(s['code'][0], s['des']['d'], s['des']['p'], jd)
 
 
 def year_span(s):

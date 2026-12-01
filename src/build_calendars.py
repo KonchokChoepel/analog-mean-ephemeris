@@ -2,7 +2,7 @@
 import sys
 from reportlab.pdfgen import canvas
 from reportlab.lib.pagesizes import A4
-import engine2 as E
+import engine2 as E, ledger as Lg
 from a3_draw import *
 W,H=A4; M=30; HEAD=34; FOOT=22; GAP=22
 MIN_HALF_BOX=14.0
@@ -13,15 +13,15 @@ def head(c,s,ytop):
     d=s['des']; slow=s['slow']; code=s['code']
     c.setFont('DejaVuSans-Bold',14); c.drawString(M,ytop-13,f"{s['glyphs']}  {s['title'].upper()}".strip())
     c.setFont('DejaVuSans-Bold',14); c.drawRightString(W-M,ytop-13,code)
-    u=('GG months' if E.EMP else 'New Moons') if slow else 'days'
-    sub=f"{s['no']} of 36  ·  short year {d['d']} {u}  ·  long year {d['d']+1}"
-    if slow: sub+=('  ·  1 box = 1 GG month' if E.EMP else '  ·  1 box = 1 New Moon')
+    u=Lg.box_word(s,True) if slow else 'days'
+    sub=f"{s['no']} {E.OF}  ·  short year {d['d']} {u}  ·  long year {d['d']+1}"
+    if slow: sub+=f'  ·  1 box = 1 {Lg.box_word(s)}'
     if code=='HH': sub+='  ·  backwards: days count down'
-    no_=lambda cd:[x for x in E.all_sheets() if x['code']==cd][0]['no']
+    no_=E.number
     if code=='FD': sub+='  ·  one year = 3 cycles'
     if E.EMP: pass
-    elif code in E.SUNPAIR.values(): sub+='  ·  bottom left: distance from the Sun'+('  ·  ☽: Moon days' if code!='DA' else '')
-    if not E.EMP and code[0]=='G' and len(code)==2 and code[1] in E.SUNPAIR and code[1]!='A': sub+=f"  ·  meets on the 1st + ☽ (sheet {no_(E.SUNPAIR[code[1]])})"
+    elif code in E.SUNPAIR.values(): sub+='  ·  bottom left: distance from the Sun'+('  ·  ☽: Moon days' if code[1] not in E.NO_MOONSHIFT else '')
+    if not E.EMP and code[0]=='G' and len(code)==2 and code[1] in E.SUNPAIR and code[1] not in E.NO_MOONSHIFT: sub+=f"  ·  meets on the 1st + ☽ (sheet {no_(E.SUNPAIR[code[1]])})"
     if code=='DH' and not E.EMP: sub+='  ·  ◐ = eclipse season'
     c.setFont('DejaVuSans',7); c.drawString(M,ytop-24,sub)
     lab=('reference day ' if E.EMP else 'exaltation ' if code[0]==code[1] else 'exaltation midpoint ')+s['exlabel']
@@ -41,7 +41,7 @@ def notes(c,s,ytop,h):
     for k in range(1,n+1): y=ytop-16-k*stp; c.line(M,y,W-M,y)
     c.setDash()
 def build(out):
-    c=canvas.Canvas(out,pagesize=A4); c.setTitle('The 36 Calendar Analog Ephemeris · '+('Empirical Edition · ' if E.EMP else '')+'A4 black and white'); c.setAuthor('Aidan John Walsh')
+    c=canvas.Canvas(out,pagesize=A4); c.setTitle('The 36 Calendar Analog Ephemeris · '+('The Invisible Planet Pack · ' if E.PACK else '')+('Empirical Edition · ' if E.EMP else '')+'A4 black and white'); c.setAuthor('Aidan John Walsh')
     S=E.all_sheets(); n=len(S); fit=[fits_half(x) for x in S]
     # pair neighbours so that as few half-size sheets as possible stand alone (order kept)
     best=[0]*(n+2); choice=[1]*(n+2)

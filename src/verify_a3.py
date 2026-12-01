@@ -3,6 +3,7 @@ with the text actually printed in the A3 pack."""
 import datetime as dt, re, subprocess, sys
 import engine2 as E
 S=E.all_sheets(); BY={s['code']:s for s in S}
+if 'GG' not in BY: BY['GG']=E.sheet('GG')     # the invisible pack rides on the Moon sheet of the 36
 
 def rule_starts(s, n_back=0, n_fwd=400):
     """year starts as (unit, hour) by the printed rule: hours 1-24, add step (+tiers); over 24 -> long."""
@@ -15,7 +16,7 @@ def rule_starts(s, n_back=0, n_fwd=400):
         off+=d['d']+extra; H=tot; out[y+1]=(off,H)
     off=0; H=st['hour']
     for y in range(0,-n_back,-1):          # backwards: find the H that steps to the known one
-        corr=sum(c for N,c in d['tiers'] if y%N==0) if y!=0 else sum(c for N,c in d['tiers'])
+        corr=sum(c for N,c in d['tiers'] if (1-y)%N==0)     # before Year 1 the tiers count back from Year 1
         for Hp in range(1,25):
             tot=Hp+d['s']+corr; extra=0
             while tot>24: tot-=24; extra+=1
@@ -24,7 +25,7 @@ def rule_starts(s, n_back=0, n_fwd=400):
     return out
 
 # Moon-sheet month starts, from the Moon sheet alone (forward and back)
-moon=BY['GG']; mstarts=rule_starts(moon,n_back=450,n_fwd=200); m0=moon['start']['date'].toordinal(); cum=[0]
+moon=BY['GG']; mstarts=rule_starts(moon,n_back=2210 if E.PACK else 450,n_fwd=1000 if E.PACK else 200); m0=moon['start']['date'].toordinal(); cum=[0]
 for m in moon['months'][:-1]: cum.append(cum[-1]+m)
 MM=sorted(m0+o+c for y,(o,h) in mstarts.items() for c in cum)
 def lun(o):
@@ -33,7 +34,7 @@ def lun(o):
 def count(s,date):
     st=s['start']; ys=rule_starts(s,n_fwd=600)
     if s['slow']:
-        k1=lun(st['date'].toordinal()); u=lun(date.toordinal())-k1
+        m=s['boxl']; k1=lun(st['date'].toordinal())//m; u=lun(date.toordinal())//m-k1
     else:
         u=date.toordinal()-st['date'].toordinal()
     best=None
@@ -54,7 +55,7 @@ MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
 bad=0; checked=0
 pdf=sys.argv[1]
 for s in S:
-    page=6+2*s['no']                     # back page number
+    page=2+2*(s['no']-36) if E.PACK else 6+2*s['no']     # back page number
     txt=subprocess.run(['pdftotext','-f',str(page),'-l',str(page),'-x','0','-y','0','-W','745','-H','842','-layout',pdf,'-'],capture_output=True,text=True).stdout
     lines=txt.splitlines()
     i0=[i for i,l in enumerate(lines) if re.match(r'^\s*1\s+\d+·',l)][0]

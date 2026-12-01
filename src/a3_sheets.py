@@ -15,7 +15,7 @@ def ordn(k): return f"{k}{'th' if 10<=k%100<=20 else {1:'st',2:'nd',3:'rd'}.get(
 
 def front(c,s):
     d=s['des']
-    band(c,M,H-M,W-2*M,52,f"{s['glyphs']} {s['title'].upper()}".strip(),sheet_kind(s),f"CALENDAR {s['no']} OF 36  ·  A3 sheet, front",yl(s),s['code'],tsize=24)
+    band(c,M,H-M,W-2*M,52,f"{s['glyphs']} {s['title'].upper()}".strip(),sheet_kind(s),f"CALENDAR {s['no']} {E.OF.upper()}  ·  A3 sheet, front",yl(s),s['code'],tsize=24)
     y=H-M-62
     h=para(c,intro(s),M,y,W-2*M,size=11); y-=h+15
     xx=fields_line(c,s,M,y,size=10.5); y-=18; checkboxes(c,s,M,y,size=10); y-=12
@@ -24,7 +24,7 @@ def front(c,s):
     note=('Small number = day of the year (the number the back’s tables give you). The last box is split: top-left = last day of a SHORT year, bottom-right = last day of a LONG year '
           '(the Intercalary Day). Months run in order from month 1 (red title) at top left, three to a row. Fill the blanks from the back of this sheet.')
     if s['code']=='DD': note+=(' Sheet DD:' if E.EMP else ' Sun:')+' write the weekday names in the 7 header boxes (column 1 = weekday of day 1 of the year).'
-    if s['slow']: note+=(' One box = one GG month: cross off a box on day 1 of every month of cycle GG.' if E.EMP else ' One box = one New Moon: cross off a box on the 1st of every month of the Moon sheet.')
+    if s['slow']: note+=f' One box = one {Lg.box_word(s)}: {Lg.cross_off(s)}.'
     para(c,note,M,M+24,W-2*M,size=7.4)
     c.setFont('DejaVuSans',6.2); c.drawString(M,M-2,LIC)
 
@@ -101,9 +101,10 @@ def raw_cycle(c,s,L,x,ytop,w):
     c.setFont('DejaVuSans-Bold',19); c.drawString(x,y-21,f'{num(sec)} s')
     rows=[('= time',f'{d} d {hh} h {m} m {se} s'),('= days',f'{P:.5f}')]
     if s['slow']: rows.append(('= GG months',f"{P/float(E.SYNODIC):.5f}") if E.EMP else ('= New Moons',f"{P/float(E.SYNODIC):.5f} lunations"))
+    if s['slow'] and s['boxl']>1: rows.append((f"= {Lg.box_word(s,True)}",f"{P/float(E.SYNODIC)/s['boxl']:.5f}"))
     st=s['start']
     rows+=([] if E.EMP else [('Orb',f"± {s['orb']:.0f} days" if s['orb']>=1.5 else '± 1 day')])+[('Wobble',f"{s['des']['err_h']:.1f} h" + (' of a lunation-hour scale' if False else '')),
-           ('Year 1',(('GG month of ' if E.EMP else 'New Moon of ') if s['slow'] else '')+fmt(st['date'])),('Year 1 hour',str(st['hour'])),('Epoch','8 Dec 2025')]
+           ('Year 1',(('GG month of ' if E.EMP else 'New Moon of ') if s['slow'] else '')+fmt(st['date'])+(' (Gregorian)' if st['date']<dt.date(1582,10,15) else '')),('Year 1 hour',str(st['hour'])),('Epoch','8 Dec 2025')]
     yy=y-36
     for a,b in rows:
         c.setFont('DejaVuSans',8.4); c.drawString(x,yy,a); c.setFont('DejaVuSans-Bold',8.4); c.drawString(x+62,yy,b); yy-=11.6
@@ -131,7 +132,7 @@ def lifetime_text(s,L):
              '<b>Box = day number − start + 1.</b><br/><b>3.</b> No start yet this year? <b>Box = Jan 1 + day number − 1.</b><br/><b>4.</b> Find that box among the small numbers on the front.')
     else:
         how=('<b>How to use it.</b> Each row is one real year. <b>Jan 1</b> is the box the sheet is in on 1 January. Every number to its right is a day number on which the sheet moves on to its next box '
-             +('(day 1 of a GG month). A ★' if E.EMP else '(a New Moon: the 1st of a month on the Moon sheet). A ★')+' means the sheet starts again at box 1 on that day.<br/>'
+             +(f'(the start of a {Lg.box_word(s)}: {Lg.cross_off(s).split(": ")[-1].replace("cross off a box on ","")}). A ★' if s['boxl']>1 else '(day 1 of a GG month). A ★' if E.EMP else '(a New Moon: the 1st of a month on the Moon sheet). A ★')+' means the sheet starts again at box 1 on that day.<br/>'
              '<b>1.</b> Today’s day number = days before the month + the date.<br/><b>2.</b> In today’s row, count the numbers that are not bigger than today’s day number.<br/>'
              '<b>3.</b> Box = the Jan 1 number + that count. After a ★, count again from 1.<br/><b>4.</b> Find that box among the small numbers on the front.')
     ex=dt.date(2031,5,22); dn=ex.timetuple().tm_yday; true=L.locate(ex)[1]
@@ -201,7 +202,7 @@ def sky_check(s,L):
         elif bs[1]=='H': ev=f'{nm_lower(bs[0])} meeting the mean North Node'
         else: ev=f'the {E.NAMES[bs[0]]}–{E.NAMES[bs[1]]} conjunction'
     if s['slow']:
-        t=f'<b>Sky check.</b> Day 1 of month 1 is {ev}. Look up (any ephemeris) the date it last did that: the box it falls in is box 1. Count the New Moons since (the 1st of each Moon-sheet month): the box number is 1 plus that count. The sky may stand up to the orb from the sheet.'
+        t=f'<b>Sky check.</b> Day 1 of month 1 is {ev}. Look up (any ephemeris) the date it last did that: the box it falls in is box 1. Count the {Lg.box_word(s,True) if s['boxl']>1 else 'New Moons'} since ({Lg.cross_off(s).split(": ")[-1].replace("cross off a box on ","") if s['boxl']>1 else 'the 1st of each Moon-sheet month'}): the box number is 1 plus that count. The sky may stand up to the orb from the sheet.'
     else:
         t=f'<b>Sky check.</b> Day 1 of month 1 is {ev}. Look up (any ephemeris) the date it last did that: that date is day 1. Count on to today and cross off that day. The sky may stand up to the orb from the sheet.'
     hold=Lg.months_hold_until(s)
@@ -224,7 +225,7 @@ def emp_check(s,L):
 
 def back(c,s):
     L=Lg.Ledger(s)
-    band(c,M,H-M,W-2*M,46,f"DATE FINDER & TABLES  ·  {(s['glyphs']+' ' if s['glyphs'] else '')}{s['title'].upper()}",f"Calendar {s['no']} of 36 · reverse of the day-boxes sheet · look up, do not count",None,None,s['code'],tsize=21)
+    band(c,M,H-M,W-2*M,46,f"DATE FINDER & TABLES  ·  {(s['glyphs']+' ' if s['glyphs'] else '')}{s['title'].upper()}",f"Calendar {s['no']} {E.OF} · reverse of the day-boxes sheet · look up, do not count",None,None,s['code'],tsize=21)
     top=H-M-56; bot=M+26; gut=16
     LW=(W-2*M-gut)*0.64; RW=W-2*M-gut-LW; RX=M+LW+gut
     # left: Date Finder, then the Lifetime blocks

@@ -36,13 +36,25 @@ MEAN = {'F':(252.250906,149474.0722491),'E':(181.979801,58519.2130302),'D':(280.
 ORBIT = {'F':(0.20563175,0.000020406,77.456119,1.5564775),'E':(0.00677188,-0.000047766,131.563707,1.4022188),
          'D':(0.01670862,-0.000042037,102.937348+180,1.7195269),'C':(0.09340062,0.000090483,336.060234,1.8410331),
          'B':(0.04849485,0.000163244,14.331309,1.6126668),'A':(0.05550862,-0.000346818,93.056787,1.9637694)}
+# ---------------- the invisible planet pack (optional): Uranus I, Neptune J, Pluto K
+PACK = os.environ.get('AME_PACK','')=='invisible'
+OUTER = ('I','J','K')
+JUPITERS = {'I':7,'J':14,'K':21}      # whole Jupiter cycles nearest each one: the reason for Jupiter's marker
+if PACK:
+    NAMES.update(I='Uranus',J='Neptune',K='Pluto'); GLYPH.update(I='♅',J='♆',K='♇')
+    EXALT.update(I=105,J=105,K=105)    # Jupiter's year marker, 15° Cancer, for all three
+    # mean longitudes of date: Meeus (Uranus, Neptune); Pluto fitted to the Swiss Ephemeris (Moshier), 2900 BCE-2990 CE
+    MEAN.update(I=(314.055005,429.8640561),J=(304.348665,219.8833092),K=(240.1356835,147.0590755))
+    ORBIT.update(I=(0.04638122,-0.000027293,173.005291,1.4863790),J=(0.00945575,0.000006033,48.120276,1.4262957),
+                 K=(0.2504384,0.0001859,224.9871796,1.4102683))
+    RADIUS.update(I=19.189165,J=30.069923,K=39.482)
 # ---------------- empirical (blind) edition: same numbers, codes only
 EMP = os.environ.get('AME_EDITION','')=='empirical'
 LETTERS = list('abcdefghijkl')
 if EMP:
     SIGNS = LETTERS[:]; SIGN_GLYPH = LETTERS[:]
     NAMES = {b:b for b in NAMES}; GLYPH = {b:'' for b in GLYPH}
-SWE = {'F':swe.MERCURY,'E':swe.VENUS,'C':swe.MARS,'B':swe.JUPITER,'A':swe.SATURN}
+SWE = {'F':swe.MERCURY,'E':swe.VENUS,'C':swe.MARS,'B':swe.JUPITER,'A':swe.SATURN,'I':swe.URANUS,'J':swe.NEPTUNE,'K':swe.PLUTO}
 LUT = {0:1,1:1,2:2,3:3,4:4,5:6,6:6,7:8,8:8,9:8,10:12,11:12,12:12,13:12,14:-8,15:-8,16:-8,17:-6,18:-6,19:-4,20:-4,21:-3,22:-2,23:-1}
 
 def T(jd): return (jd-J2000)/36525
@@ -56,6 +68,8 @@ def elongation(b,theta):
     """mean distance from the Sun seen from Earth (deg, + east / evening), theta = mean separation planet - Sun"""
     return geo_offsets(b,theta)[0]
 SUNPAIR={'F':'FD','E':'ED','C':'DC','B':'DB','A':'DA'}
+if PACK: SUNPAIR.update(I='DI',J='DJ',K='DK')
+NO_MOONSHIFT=('A','I','J','K')      # slow and far: the Moon meets them on the 1st itself, no ☽ figure
 def sunpair_sep(s,t):
     """mean planet - Sun separation (deg) at box t (0-based) of a Sun-planet sheet"""
     code=s['code']; P=s['period']/s['cycles']; ph=360*(((t+0.5)/P)%1)
@@ -89,10 +103,18 @@ def true_lon(b,jd):
     return swe.calc_ut(jd,SWE[b],swe.FLG_MOSEPH|swe.FLG_HELCTR)[0][0]
 
 # ---------------- the 36 sheets
-def sheets():
+def sheets36():
     out=[(b+b) for b in ORDER]
     out+=[ORDER[i]+ORDER[j] for i in range(8) for j in range(i+1,8)]
     return out
+def pack_sheets():
+    """the invisible planet pack, numbered on from 37: the three own cycles, their pairs with the Moon to Saturn,
+    with each other, then with the Nodes (Nodes last)"""
+    return [o+o for o in OUTER]+[x+o for x in ORDER[:7] for o in OUTER]+['IJ','IK','JK']+[o+'H' for o in OUTER]
+def sheets(): return pack_sheets() if PACK else sheets36()
+OF='· invisible pack' if PACK else 'of 36'
+def number(code):
+    return 36+pack_sheets().index(code)+1 if any(b in OUTER for b in code) else sheets36().index(code)+1
 def bodies(code): return [code[0]] if code[0]==code[1] else [code[0],code[1]]
 def title(code):
     if EMP: return f'Cycle {code}'
@@ -115,7 +137,17 @@ def cycles_per_year(code):
     if code=='FD': return 3
     return 1
 def is_slow(code): return period_days(code)>SLOW_DAYS
-def unit(code): return SYNODIC if is_slow(code) else Fr(1)     # days per box
+MAX_BOXES=600
+def boxl(code):
+    """New Moons per box: 0 on a day sheet, 1 on a slow sheet; on the invisible pack the smallest of 1, 3 (a season
+    of the Moon sheet), 6 (a half-year) or 12 (a Moon year) that keeps the year within 600 boxes"""
+    if not is_slow(code): return 0
+    if not any(b in OUTER for b in code): return 1
+    n=period_days(code)/SYNODIC
+    for m in (1,3,6,12):
+        if n/m<=MAX_BOXES: return m
+    return 12
+def unit(code): return SYNODIC*boxl(code) if is_slow(code) else Fr(1)     # days per box
 
 # ---------------- whole-number scheme
 def factor_of(hrs):
@@ -152,9 +184,11 @@ def design(code):
     tiers=[x for x in best[1] if x and x[0]<10**13]
     return dict(p=p,d=d,hrs=hrs,L=L,factor=abs(L),s=s,tiers=tiers,err_h=best[0])
 def year_hours(des,y):
+    """hours in own year y. The corrections count outward from year 1 both ways: forward, year N, 2N, ...;
+    before year 1, the N-th year back (year 1-N, 1-2N, ...), so year 0 is an ordinary year."""
     tot=24*des['d']+des['s']
     for N,c in des['tiers']:
-        if y%N==0: tot+=c
+        if (y if y>=1 else 1-y)%N==0: tot+=c
     return tot
 
 # ---------------- anchors (the start of year 1: last event before the epoch)
@@ -219,6 +253,8 @@ def civil(jd):
     return date,int(frac*24)+1,frac
 # the Moon sheet's month starts carry the slow sheets: one box = one Moon-sheet month
 MOON_MONTHS=None
+MOON_BACK=2200 if PACK else 420      # Moon years the ledger runs back (the pack's pairs reach back to the first century)
+MOON_FWD=1000 if PACK else 260       # and forward (Neptune-Pluto's second year begins in the 25th century)
 def moon_month_starts():
     """ordinals of every Moon-sheet month start, its ledger run back and forward (years <=0 use the same rules)"""
     global MOON_MONTHS
@@ -226,9 +262,9 @@ def moon_month_starts():
         code='GG'; des=design(code); m=months(code); cum=np.cumsum([0]+m[:-1])
         t=anchor(code); date,h,_=civil(t); D1=date.toordinal(); A=h-1
         ys={1:A}; a=A
-        for y in range(1,260): a+=year_hours(des,y); ys[y+1]=a
+        for y in range(1,MOON_FWD): a+=year_hours(des,y); ys[y+1]=a
         a=A
-        for y in range(0,-420,-1): a-=year_hours(des,y); ys[y]=a
+        for y in range(0,-MOON_BACK,-1): a-=year_hours(des,y); ys[y]=a
         out=[]
         for y in sorted(ys):
             if y+1 not in ys: break
@@ -242,8 +278,8 @@ def moon_box(ordinal):
 def start_of(code):
     t=anchor(code)
     if is_slow(code):
-        date,_,frac=civil(t); o=date.toordinal(); mm=moon_month_starts(); k=moon_box(o)
-        start=mm[k]; length=mm[k+1]-mm[k]; f=((o-start)+frac)/length
+        m=boxl(code); date,_,frac=civil(t); o=date.toordinal(); mm=moon_month_starts(); k=moon_box(o)//m
+        start=mm[k*m]; length=mm[(k+1)*m]-mm[k*m]; f=((o-start)+frac)/length
         return dict(jd=t,date=dt.date.fromordinal(start),hour=int(f*24)+1,new_moon=True,k=k)
     date,h,_=civil(t); return dict(jd=t,date=date,hour=h,new_moon=False)
 
@@ -253,12 +289,19 @@ def cumround(raw):
     return [int(x) for x in np.diff(np.concatenate([[0],b]))]
 def bresenham(total,parts=12):
     base,ex=divmod(total,parts); return [base+(1 if ((k+1)*ex)//parts-(k*ex)//parts else 0) for k in range(parts)]
-def kepler_fracs(b,start_deg):
-    e0,e1,w0,w1=ORBIT[b]; tt=T(EPOCH_JD); e=e0+e1*tt; w=(w0+w1*tt)%360
+def kepler_fracs(b,start_deg,jd=EPOCH_JD):
+    e0,e1,w0,w1=ORBIT[b]; tt=T(jd); e=e0+e1*tt; w=(w0+w1*tt)%360
     th=np.radians(start_deg+30*np.arange(13)); nu=th-np.radians(w)
     E=np.arctan2(np.sqrt(1-e*e)*np.sin(nu),e+np.cos(nu)); M=E-e*np.sin(E)
     dM=np.diff(np.unwrap(M)); dM=np.where(dM<0,dM+2*np.pi,dM)
     return dM/(2*np.pi), e, w
+def apsidal_months(b,d,p,jd=EPOCH_JD):
+    """the month-length rule for a single planet: each 30-degree sign sized by the time the body takes to
+    cross it (Kepler, elements at jd), each boundary at the whole unit nearest the mean cycle p; the last
+    month takes what is left of the short year d, and in a long year the intercalary box completes it"""
+    fr,_,_=kepler_fracs(b,(EXALT[b]//30)*30,jd)
+    cut=[int(x) for x in np.rint(np.cumsum(fr*float(p)))[:11]]+[int(d)]
+    return [y-x for x,y in zip([0]+cut[:-1],cut)]
 def time_to(b,start_deg,deg,P):
     """mean time (days) from true ingress at start_deg to true longitude deg"""
     e0,e1,w0,w1=ORBIT[b]; tt=T(EPOCH_JD); e=e0+e1*tt; w=(w0+w1*tt)%360
@@ -270,7 +313,7 @@ def midpoint(code):
 def months(code):
     des=design(code); d=des['d']; bs=bodies(code)
     if len(bs)==1 and bs[0] in ORBIT:
-        fr,_,_=kepler_fracs(bs[0],(EXALT[bs[0]]//30)*30); return cumround(fr*d)
+        return apsidal_months(bs[0],d,des['p'])
     n=36 if code=='FD' else 12
     # equal months placed as close as possible to the mean cycle (the year starts, on average, half-way through box 1)
     P=float(period_days(code)/unit(code))
@@ -322,23 +365,23 @@ def eoc_amp(b):
     nu=2*np.arctan2(np.sqrt(1+e)*np.sin(E/2),np.sqrt(1-e)*np.cos(E/2))
     return float(np.degrees(np.abs(np.unwrap(nu)-M)).max())
 MAX_ELONG={'F':28.0,'E':47.0}
-MAX_SHIFT={'C':41.0,'B':11.1,'A':6.0}
+MAX_SHIFT={'C':41.0,'B':11.1,'A':6.0,'I':3.0,'J':1.9,'K':1.9}
 def orb_days(code):
     bs=bodies(code)
     if code in ('GF','GE'): return (MAX_ELONG[bs[1]]+eoc_amp('G'))/(rate('G')-rate('D'))
-    if code in ('GC','GB','GA'): return (MAX_SHIFT[bs[1]]+eoc_amp('G')+eoc_amp(bs[1]))/(rate('G')-rate(bs[1]))
+    if code in ('GC','GB','GA','GI','GJ','GK'): return (MAX_SHIFT[bs[1]]+eoc_amp('G')+eoc_amp(bs[1]))/(rate('G')-rate(bs[1]))
     A=sum(eoc_amp(b) for b in bs)
     r=abs(rate(bs[0])) if len(bs)==1 else abs(rate(bs[0])-rate(bs[1]))
     return A/r
 
 # ---------------- everything for one sheet
 def sheet(code):
-    no=sheets().index(code)+1; des=design(code); m=months(code)
+    no=number(code); des=design(code); m=months(code)
     assert sum(m)==des['d'],(code,sum(m),des['d'])
     box,label,t=exalt_box(code)
     return dict(no=no,code=code,title=title(code),glyphs=glyphs(code),des=des,months=m,names=month_names(code),
                 slow=is_slow(code),start=start_of(code),exbox=box,exlabel=label,orb=orb_days(code),
-                period=float(period_days(code)),cycles=cycles_per_year(code))
+                period=float(period_days(code)),cycles=cycles_per_year(code),boxl=boxl(code))
 ALL=None
 def all_sheets():
     global ALL
@@ -353,7 +396,7 @@ if __name__=='__main__':
         w.writerow(['no','code','mean_period_days','box','short_year','long_year','factor_h','step_h','tier1','tier2','tier3','worst_error_hours','year1_start','year1_hour','reference_point','reference_box','month_letters','month_lengths'])
         for r in rows:
             d=r['des']; ts=[f"every {N} yr: {c:+d} h" for N,c in d['tiers']]+['']*3
-            w.writerow([r['no'],r['code'],f"{r['period']:.4f}",'GG month' if r['slow'] else 'day',d['d'],d['d']+1,d['factor'],d['s'],*ts[:3],f"{d['err_h']:.1f}",
+            w.writerow([r['no'],r['code'],f"{r['period']:.4f}",{1:'GG month',3:'GG season',6:'GG half-year',12:'GG year'}[r['boxl']] if r['slow'] else 'day',d['d'],d['d']+1,d['factor'],d['s'],*ts[:3],f"{d['err_h']:.1f}",
                         ('GG month of ' if r['start']['new_moon'] else '')+r['start']['date'].isoformat(),r['start']['hour'],r['exlabel'],r['exbox'],
                         ' '.join(g for _,g in r['names']),' '.join(str(x) for x in r['months'])])
         sys.exit()
@@ -370,18 +413,18 @@ if __name__=='__main__':
         return f"conjunction in {sg} (mean)"
     def sky(r):
         c=r['code']; b=bodies(c)
-        if c=='DD': return 'month = Sun sign; day - 1 = degree'
+        if c=='DD': return 'month = Sun sign; degree = (day - 1) / days in month x 30'
         if c=='GD': return '1st = New Moon; Moon 12 deg east of the Sun per day'
         if c=='HH': return 'month = sign of the North Node'
-        if c in SUNPAIR.values(): return 'every box: distance from the Sun (E/W)'+('' if c=='DA' else ' and Moon days')
+        if c in SUNPAIR.values(): return 'every box: distance from the Sun (E/W)'+('' if c[1] in NO_MOONSHIFT else ' and Moon days')
         if c=='DH': return 'eclipse seasons marked'
         if c[0]=='G' and len(b)==2 and b[1] in SUNPAIR:
-            return 'Moon meets planet on the 1st' + ('' if b[1]=='A' else f" + Moon days from sheet {no_[SUNPAIR[b[1]]]}")
+            return 'Moon meets planet on the 1st' + ('' if b[1] in NO_MOONSHIFT else f" + Moon days from sheet {no_[SUNPAIR[b[1]]]}")
         if len(b)==1 and b[0] in SUNPAIR: return f"planet = Sun +/- distance on sheet {no_[SUNPAIR[b[0]]]}"
         return ''
     for r in rows:
         d=r['des']; ts=[f"every {N} yr: {c:+d} h" for N,c in d['tiers']]+['']*3
-        w.writerow([r['no'],r['code'],r['title'],f"{r['period']:.4f}",'lunation' if r['slow'] else 'day',d['d'],d['d']+1,d['factor'],d['s'],*ts[:3],
+        w.writerow([r['no'],r['code'],r['title'],f"{r['period']:.4f}",{1:'lunation',3:'season (3 lunations)',6:'half-year (6 lunations)',12:'Moon year (12 lunations)'}[r['boxl']] if r['slow'] else 'day',d['d'],d['d']+1,d['factor'],d['s'],*ts[:3],
                     f"{d['err_h']:.1f}",f"{r['orb']:.2f}",('New Moon of ' if r['start']['new_moon'] else '')+r['start']['date'].isoformat(),r['start']['hour'],r['exlabel'],r['exbox'],
                     marker(r),' '.join(str(x) for x in r['months']),sky(r)])
         print(r['no'],r['code'],r['title'],round(r['period'],4),d['d'],'s',d['s'],'f',d['factor'],d['tiers'],round(d['err_h'],1),'orb',round(r['orb'],1),r['start']['date'],r['start']['hour'],'ex',r['exlabel'],r['exbox'],r['months'][:3])

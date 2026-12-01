@@ -28,10 +28,11 @@ Order: Moon, Mercury, Venus, Sun, Mars, Jupiter, Saturn, then the Nodes (1–8);
 2. The leftover hours set the **factor**, a whole-number factor of 24 (Hour-Step Table: 0–1 → 1, 2 → 2, 3 → 3, 4 → 4, 5–6 → 6, 7–9 → 8, 10–13 → 12, 14–16 → 16 (factor 8), 17–18 → 18 (6), 19–20 → 20 (4), 21 → 21 (3), 22 → 22 (2), 23 → 23 (1); under ½ h: step 0, factor 1; 23½ h or more: step 24, factor 24).
 3. Each year starts *step* hours later than the last. If the start hour passes 24, take away 24: the year just ended is long (the intercalary day, the split last box).
 4. Up to three correction tiers: every N own years, add or take away the factor. The N are chosen to keep the printed year start nearest the mean cycle over 40 000 own years, each tier at least four times the interval of the one before.
+5. Before Year 1 the tiers count backwards from Year 1: the N-th year back (Year 1 − N, 1 − 2N, …) carries the correction, so Year 0 is an ordinary year and the ledger runs back as true as it runs forward.
 
 ## Months
 
-- Single planets: the twelve 30° signs from the exaltation sign, each sized by the time the body takes to cross it (Kepler, elements at the epoch), rounded cumulatively to the short year.
+- Single planets: the twelve 30° signs from the exaltation sign, each sized by the time the body takes to cross it (Kepler, elements at the epoch), each boundary on the whole day (or New Moon) nearest the mean cycle; the twelfth month takes what is left of the short year, and in a long year the intercalary box completes it. Every body therefore keeps pace with its mean cycle all year, as the pairs do, instead of running ahead until the intercalary box.
 - The Moon, the Nodes and every pair: equal months, each boundary placed at the whole day nearest the mean cycle (the year starting, on average, half-way through box 1). Lunar months alternate 30, 29, …
 - The Nodes’ months run backwards (Gemini, Taurus, Aries …) and their days count down.
 - Pair months are houses of the slower body that the faster one transits (counted forward from the visible planet in a Node pair), each marked with a sign counted from the mutual-exaltation sign in house 1: a fixed label, not the sign where the pair stands, which moves on with every conjunction.
@@ -39,10 +40,11 @@ Order: Moon, Mercury, Venus, Sun, Mars, Jupiter, Saturn, then the Nodes (1–8);
 
 ## The sky as seen from Earth
 
-The sheets count mean cycles; five rules turn them into the visible sky.
+The sheets count mean cycles; these rules turn them into the visible sky.
 
-- **Sun:** the Sun sheet’s month is the Sun’s sign; the day, less one, is about its degree.
-- **Moon:** on Moon–Sun the 1st is the New Moon and the Full Moon falls near the 15th; the Moon stands about 12° east of the Sun per day since the 1st.
+- **Degrees:** on every sheet a body’s degree is the share of its month already gone, (day − 1) ÷ days in the month × 30; in a 30-day month, simply the day less one. The year begins, on average, half-way through box 1, so the day less one is the body’s place through the whole of that day. The Nodes’ days count down, so there it is the day ÷ days in the month × 30.
+- **Sun:** the Sun sheet’s month is the Sun’s sign; its degree by the rule above.
+- **Moon:** on Moon–Sun the 1st is the New Moon and the Full Moon falls near the 15th; the Moon stands about 12° east of the Sun per day since the 1st. Moon–Sun keeps her phase; for her degree, to about 1°, the Moon tables of the [Heliomeridial Chart](https://github.com/KonchokChoepel/heliomeridial) (page 2) keep their own New Moon and perigee counts.
 - **Planets:** each Sun–planet sheet (Mercury, Venus, Mars, Jupiter, Saturn) prints, bottom left of every box, the planet’s mean distance from the Sun as seen from Earth, from circular mean orbits: g = atan2(a sin θ, a cos θ + 1), θ the mean separation planet − Sun, a the mean orbital radius in AU. E = east (evening sky), W = west (morning sky), 180 = opposition; under about 12° the planet is lost in the Sun’s glare. The planet in the sky = the Sun’s degree ± g. Two planets meet in the sky when their figures read the same on the same side.
 - **The Moon’s meetings:** each Moon–planet sheet has the meeting on the 1st (for Mercury and Venus, whose months are lunations, the 1st is the New Moon; for Mars, Jupiter and Saturn, the mean meeting). The ☽ figure, bottom right of the same Sun–planet box, moves it by whole days: g ÷ (Moon − Sun motion) for Mercury and Venus, (g − θ) ÷ (Moon − planet motion) for the outer planets. Saturn’s figure is always 0 and is not printed.
 - **Eclipses:** on Sun–Nodes the ◐ boxes are the days when the mean Sun stands within 18° of either Node: every eclipse falls in one.
@@ -52,6 +54,15 @@ Checked against the real sky for 2026–2035, read straight off the printed shee
 ## Slow sheets
 
 Cycles over 1000 days (Jupiter, Saturn, the Nodes, Jupiter–Saturn, Jupiter–Nodes, Saturn–Nodes) count one box per lunation. A box begins on the 1st of a month of the Moon sheet; the Moon sheet’s ledger is run back and forward for this. One slow-sheet hour is a 24th of a lunation.
+
+## The invisible planet pack (optional)
+
+Uranus (I), Neptune (J) and Pluto (K): an addition, not a correction; the 36 are complete without them. Thirty sheets, numbered 37–66: the three own cycles, their pairs with the Moon to Saturn, with each other, then with the Nodes. Same rules, same days.
+
+- **Year marker:** no compressed cycle of the three matches an existing calendar; each comes close to a whole number of Jupiter’s cycles (tropical: Uranus 7, +0.9%; Neptune 14, −1.4%; Pluto 21, −1.8%), so all three take Jupiter’s marker: the year begins as the planet enters Cancer (true, heliocentric), with 15° Cancer as the heavy box and in every mutual exaltation. Each sheet counts its own mean cycle, so the marker does not drift.
+- **Boxes:** a slow sheet’s box holds the smallest of 1, 3, 6 or 12 New Moons (a New Moon, a season, a half-year, a Moon year of the Moon sheet) that keeps its year within 600 boxes. Uranus counts seasons, Neptune and Pluto half-years, Neptune–Pluto Moon years.
+- **Mean elements:** Meeus for Uranus and Neptune; Pluto’s fitted to the Swiss Ephemeris (Moshier) over 2900 BCE–2990 CE. The Moon ledger runs back to the first century for the pairs whose Year 1 lies there.
+- **In the sky:** Sun–Uranus, Sun–Neptune and Sun–Pluto print the distance from the Sun; like Saturn, none needs a ☽ figure. Read from the sheets and taken through the Heliomeridial Bridge, 2026–2080: Uranus in its true sign 98 times in 100, Neptune 98, Pluto 93 (Pluto runs about 1½° ahead in this era; its true place stands up to 29° from its mean).
 
 ## Orb and wobble
 

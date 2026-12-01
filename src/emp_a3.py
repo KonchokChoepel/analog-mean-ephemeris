@@ -131,8 +131,8 @@ def method1(c):
                'and returns to centre.',P),
      Paragraph('8 · MONTHS',H2),
      Paragraph('Joint cycles have twelve equal months: the short year divided by twelve, with the extra days spread evenly. On the G pairs each month is one whole cycle. FD runs 36 months, three cycles, '
-               'with one intercalary day after the 36th. The single cycles, except GG and HH, have twelve unequal months: each is the time the cycle takes to cross one 30° sector, rounded so that the twelve '
-               'add to the short year exactly. GG’s months alternate 29 and 30 days; HH’s are equal, run backwards, and their days count down. The letter beside each month is counted on from the '
+               'with one intercalary day after the 36th. The single cycles, except GG and HH, have twelve unequal months: each is the time the cycle takes to cross one 30° sector, each boundary on the whole day '
+               'nearest the mean cycle, the twelfth taking what is left of the short year. GG’s months alternate 29 and 30 days; HH’s are equal, run backwards, and their days count down. The letter beside each month is counted on from the '
                'sector in which the year begins: a fixed label. The heavy box in month 1 is the reference day, on average.',P),
      Paragraph('9 · THE SLOW SHEETS',H2),
      Paragraph(f'Six sheets ({", ".join(SLOW)}) have cycles of thousands of days. On them one box is one GG month: you cross off a box on day 1 of every month of GG (No. {no("GG")}). The method is '

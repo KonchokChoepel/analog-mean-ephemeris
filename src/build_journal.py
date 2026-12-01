@@ -78,7 +78,7 @@ def page(c,name,day,shade_day=False):
         yy=ty-24-(r+1)*18; c.rect(x1,yy,lw,18); c.setFont('DejaVuSans-Bold',6 if r<2 else 5.2); c.drawString(x1+4,yy+6.5,lab)
         for j in range(8): c.rect(x1+lw+j*colw,yy,colw,18)
     yk=ty-24-54-9
-    sky=('<b>In the sky</b> (sign and degree): ☉ the Sun sheet’s month, day − 1 ≈ degree · ☽ the Sun + 12° a day since the 1st of Moon–Sun · '
+    sky=('<b>In the sky</b> (sign and degree): ☉ the Sun sheet’s month; degree (day − 1) ÷ days in the month × 30 · ☽ the Sun + 12° a day since the 1st of Moon–Sun · '
          '☿ ♀ ♂ ♃ ♄ the Sun ± the distance on each Sun–planet sheet (E evening sky, W morning, under 12 not visible) · ☊ the Nodes sheet’s month.')
     p=Paragraph(sky,ParagraphStyle('sk',fontName='DejaVuSans',fontSize=5.8,leading=7)); _,ph=p.wrap(PW,40); p.drawOn(c,x1,yk-ph+6)
     ky=yk-ph-2

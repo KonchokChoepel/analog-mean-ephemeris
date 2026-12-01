@@ -190,12 +190,14 @@ def method1(c):
                'every month. On every other pair each month is a house, 30° of separation: the faster body in the nth house of the slower, counted forward from the visible planet when the Nodes are one of '
                'the pair. The small sign beside each house is counted from the mutual exaltation (the midpoint of the two exaltations) in house 1: a fixed label, not the sign where the pair stands, since each conjunction falls further round the zodiac than the last. Mercury–Sun runs 36 houses, three '
                'cycles, with one intercalary day after the 36th. Single-body sheets use the body’s real apsides: the year begins at the ingress into the sign of its exaltation, and the twelve months are the '
-               'twelve 30° arcs of true longitude that follow, each sized by the time the body takes to cross it, rounded so that the twelve add to the short year exactly. The Nodes’ months run backwards '
+               'twelve 30° arcs of true longitude that follow, each sized by the time the body takes to cross it, each boundary on the whole day nearest the mean cycle; the twelfth takes what is left of the short year, and in a long year the intercalary day completes it. The Nodes’ months run backwards '
                'and their days count down. The heavy box in month 1 is the whole day in which the body reaches its exaltation degree, on average.',P),
      Paragraph('8½ · THE SKY AS SEEN FROM EARTH',H2),
      Paragraph('The sheets count mean cycles; five rules turn them into the sky you see, with no instrument and no arithmetic beyond adding.',P),
-     Paragraph(f'<b>The Sun.</b> On the Sun sheet (No. {no("DD")}) the month is the Sun’s sign and the day, less one, is about its degree. '
-               f'<b>The Moon.</b> On Moon–Sun (No. {no("GD")}) the 1st is the New Moon and the Full Moon falls near the 15th; the Moon stands about 12° east of the Sun for every day since the 1st. '
+     Paragraph('<b>Degrees.</b> On every sheet a body’s degree is the share of its month already gone: (day − 1) ÷ days in the month × 30. In a 30-day month that is simply the day less one. '
+               'The Nodes’ days count down, so there it is the day ÷ days in the month × 30.',P),
+     Paragraph(f'<b>The Sun.</b> On the Sun sheet (No. {no("DD")}) the month is the Sun’s sign and its degree is read by that rule. '
+               f'<b>The Moon.</b> On Moon–Sun (No. {no("GD")}) the 1st is the New Moon and the Full Moon falls near the 15th; the Moon stands about 12° east of the Sun for every day since the 1st. For her degree to within about 1°, the Moon tables of the companion Heliomeridial Chart keep their own New Moon and perigee counts; Moon–Sun keeps her phase. '
                f'<b>The planets.</b> Each Sun–planet sheet (Nos. {no("FD")}, {no("ED")}, {no("DC")}, {no("DB")}, {no("DA")}) prints, bottom left of every box, the planet’s distance from the Sun as seen from Earth: '
                'E, east, in the evening sky; W, west, in the morning sky; 180, opposition, with the planet retrograde around it; under about 12, lost in the Sun’s glare. The planet in the sky = the Sun’s degree ± that figure; two planets meet in the sky '
                'when their figures read the same on the same side. This is the old second inequality, the planet carried round on its circle with the Sun. '
@@ -206,7 +208,7 @@ def method1(c):
      Paragraph('9 · THE SLOW SHEETS',H2),
      Paragraph('Six sheets (Jupiter, Saturn, the Nodes, Jupiter–Saturn, Jupiter–Nodes, Saturn–Nodes) have cycles of thousands of days. On them one box is one New Moon: you cross off a box on the 1st of '
                f'every month of the Moon sheet (No. {no("GG")}). The whole method is unchanged; only the unit differs. Short years are counted in New Moons, one hour is a 24th of a lunation (about 29½ hours), '
-               'and a correction falls due only when a full lunation of drift has built up.',P),
+               'and a correction falls due only when a full lunation of drift has built up. Before Year 1 the tiers count backwards from Year 1, so the corrections fall the same way in both directions.',P),
      Paragraph('10 · REBUILDING OR CHECKING A SHEET',H2),
      Paragraph('1. Take the period in seconds (the Raw Cycle box) and divide by 86 400 (or by the lunation, 2 551 443 s, on a slow sheet): the short year and the leftover hours. '
                '2. Look up the leftover hours in the Hour-Step Table: the step. 3. Take Year 1’s start hour from the Raw Cycle box and build the ledger: add the step, wrap at 24. '

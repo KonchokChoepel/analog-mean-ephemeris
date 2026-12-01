@@ -4,10 +4,29 @@ import engine2 as E
 
 def nm_date(k): return dt.date.fromordinal(E.moon_month_starts()[k])
 def lun_index(date): return E.moon_box(date.toordinal())
+def box_word(s,plural=False):
+    """what one box is on a slow sheet"""
+    m=s.get('boxl',1) or 1
+    if E.EMP: w={1:'GG month',3:'GG season',6:'GG half-year',12:'GG year'}[m]
+    else: w={1:'New Moon',3:'season',6:'half-year',12:'Moon year'}[m]
+    return w+('s' if plural else '')
+def box_phrase(s):
+    """'one New Moon', 'three New Moons, a season', ..."""
+    m=s.get('boxl',1) or 1
+    if E.EMP: return {1:'one month of cycle GG',3:'three months of cycle GG, a GG season',6:'six months of cycle GG, a GG half-year',12:'twelve months of cycle GG, a GG year'}[m]
+    return {1:'one New Moon',3:'three New Moons, a season',6:'six New Moons, a half-year',12:'twelve New Moons, a Moon year'}[m]
+def cross_off(s,gg=None):
+    """when to cross off a box on a slow sheet"""
+    m=s.get('boxl',1) or 1; ref=f' ({gg})' if gg else ''
+    if E.EMP:
+        return {1:'cross off a box on day 1 of every month of cycle GG',3:'cross off a box on day 1 of months 1, 4, 7 and 10 of cycle GG',
+                6:'cross off a box on day 1 of months 1 and 7 of cycle GG',12:'cross off a box on day 1 of every year of cycle GG'}[m]
+    return {1:f'cross off a box on the 1st of every month of the Moon sheet{ref}',3:f'cross off a box on the 1st of months 1, 4, 7 and 10 of the Moon sheet{ref}',
+            6:f'cross off a box on the 1st of months 1 and 7 of the Moon sheet{ref}',12:f'cross off a box on the Moon sheet’s new year{ref}'}[m]
 
 class Ledger:
     def __init__(self,s,until=dt.date(2140,1,1)):
-        self.s=s; d=s['des']; self.d=d['d']; self.slow=s['slow']
+        self.s=s; d=s['des']; self.d=d['d']; self.slow=s['slow']; self.m=s.get('boxl',1) or 1
         self.months=s['months']; self.cum=[0]
         for m in self.months: self.cum.append(self.cum[-1]+m)
         st=s['start']; A=st['hour']-1
@@ -19,12 +38,13 @@ class Ledger:
         while True:
             u=base+A//24
             self.starts.append(u); self.hours.append(A%24+1)
-            date=nm_date(u) if self.slow else dt.date.fromordinal(u)
+            date=self.bdate(u) if self.slow else dt.date.fromordinal(u)
             if date>until: break
             A+=E.year_hours(d,y); y+=1
+    def bdate(self,u): return nm_date(u*self.m)
     def start_date(self,y):
-        u=self.starts[y-1]; return nm_date(u) if self.slow else dt.date.fromordinal(u)
-    def unit_of(self,date): return lun_index(date) if self.slow else date.toordinal()
+        u=self.starts[y-1]; return self.bdate(u) if self.slow else dt.date.fromordinal(u)
+    def unit_of(self,date): return lun_index(date)//self.m if self.slow else date.toordinal()
     def locate(self,date):
         """-> (own year, box in year, month, day-in-month, intercalary?)"""
         u=self.unit_of(date); i=bisect.bisect_right(self.starts,u)-1
@@ -40,14 +60,14 @@ class Ledger:
         out=[]
         for m in range(len(self.months)):
             u=self.starts[y-1]+self.cum[m]
-            out.append(nm_date(u) if self.slow else dt.date.fromordinal(u))
+            out.append(self.bdate(u) if self.slow else dt.date.fromordinal(u))
         return out
     def year_of(self,date): return self.locate(date)[0]
     def box_starts_in_year(self,Y):
         """slow sheets: (date, new-year?) for every box start in Gregorian year Y"""
-        k=lun_index(dt.date(Y,1,1)); out=[]
+        k=lun_index(dt.date(Y,1,1))//self.m; out=[]
         while True:
-            k+=1; d=nm_date(k)
+            k+=1; d=self.bdate(k)
             if d.year>Y: break
             out.append((d,k in self.starts))
         return out
@@ -63,7 +83,7 @@ class Ledger:
 _SUN=None
 def sun_ledger():
     global _SUN
-    if _SUN is None: _SUN=Ledger([s for s in E.all_sheets() if s['code']=='DD'][0])
+    if _SUN is None: _SUN=Ledger(E.sheet('DD'))
     return _SUN
 def folvasin(date):
     L=sun_ledger()
@@ -78,27 +98,10 @@ def months_hold_until(s,maxy=20000):
     """first own year in which the apsidal month lengths would change (single planets only)"""
     code=s['code']; b=code[0]
     if code[0]!=code[1] or b not in E.ORBIT: return None
-    base=s['months']; P=s['period']; t0=s['start']['jd']; d=s['des']['d']
-    import numpy as np
-    lo=1; step=1
-    def months_at(y):
-        jd=t0+(y-1)*P; tt=E.T(jd)
-        e0,e1,w0,w1=E.ORBIT[b]; e=e0+e1*tt; w=(w0+w1*tt)%360
-        start=(E.EXALT[b]//30)*30
-        th=np.radians(start+30*np.arange(13)); nu=th-np.radians(w)
-        Ea=np.arctan2(np.sqrt(1-e*e)*np.sin(nu),e+np.cos(nu)); M=Ea-e*np.sin(Ea)
-        dM=np.diff(np.unwrap(M)); dM=np.where(dM<0,dM+2*np.pi,dM)
-        return E.cumround(dM/(2*np.pi)*d)
+    base=s['months']; P=s['period']; d=s['des']['d']; p=s['des']['p']
     # reference: the months are computed for the epoch; find the first own year after it in which they change
     y0=sun_ledger().year_of(dt.date(2025,12,8)) if code=='DD' else Ledger(s).year_of(dt.date(2025,12,8))
-    def at(n):
-        jd=E.EPOCH_JD+n*P; tt=E.T(jd)
-        e0,e1,w0,w1=E.ORBIT[b]; e=e0+e1*tt; w=(w0+w1*tt)%360
-        start=(E.EXALT[b]//30)*30
-        th=np.radians(start+30*np.arange(13)); nu=th-np.radians(w)
-        Ea=np.arctan2(np.sqrt(1-e*e)*np.sin(nu),e+np.cos(nu)); M=Ea-e*np.sin(Ea)
-        dM=np.diff(np.unwrap(M)); dM=np.where(dM<0,dM+2*np.pi,dM)
-        return E.cumround(dM/(2*np.pi)*d)
+    def at(n): return E.apsidal_months(b,d,p,E.EPOCH_JD+n*P)
     n=0
     while n<maxy:
         if at(n)!=base: return y0+n

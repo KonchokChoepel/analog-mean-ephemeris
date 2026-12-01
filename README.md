@@ -27,6 +27,7 @@ Thirty-six calendars: the Moon, Mercury, Venus, the Sun, Mars, Jupiter, Saturn a
 | [`docs/calendars.html`](docs/calendars.html) | **The 36 Calendars Today**: all 36 dates for this moment in your time zone, or for any day from 5000 BCE to 3000 CE (Julian dates before 1582); enter a birth and every card shows its natal date, today's phase and next return; open it in any browser |
 | [`One_Page_Introduction.pdf`](One_Page_Introduction.pdf) | One page that shows what this is |
 | [`calendars.csv`](calendars.csv) | Every number of every sheet |
+| [`invisible/`](invisible/) | **The Invisible Planet Pack** (optional): Uranus, Neptune and Pluto, their own cycles and their pairs with every body, as calendars 37–66 by the same rules. A3 pack, A4 black-and-white set, CSV, and the same in the Empirical Edition |
 | [`empirical/`](empirical/) | **The Empirical Edition**: the same 36 calendars, day for day, with codes only (A–H for the cycles, a–l for the sectors) and no interpretation, for blind retrospective pattern analysis. A3 pack (104 pages, with an analysis protocol, closing with the essay), the A4 home set (calibration guide, calendars, the essay, and on the last sheet the key, to be cut off and sealed until the analysis is done), A4 journal page, CSV |
 
 The digital files are free, always. Printed sets are available.
@@ -40,7 +41,7 @@ The digital files are free, always. Printed sets are available.
 - **Corrections in tiers:** every year begins a fixed number of hours later than the last, on a factor of 24; up to three tiers of corrections, each equal to that factor, keep every sheet within a day of its mean cycle for tens of thousands of years.
 - **Year markers:** a single body’s year begins as it enters the sign of its exaltation; a pair’s year begins at its conjunction in the sign of its mutual exaltation (the midpoint of the two exaltations).
 - **Months:** a single body’s months are the twelve signs, sized from its real orbit; a pair’s months are the houses of the slower body that the faster one transits, each with its zodiac sign; the Nodes run backwards.
-- **The visible sky:** the Sun sheet gives the Sun’s sign and degree; Moon–Sun gives the Moon’s phase and place (12° east of the Sun a day); every Sun–planet sheet prints the planet’s distance from the Sun as seen from Earth (east: evening sky, west: morning sky), so the planet in the sky is the Sun’s degree ± that figure, and a ☽ figure that moves each Moon–planet meeting to the day you will see it; Sun–Nodes marks the eclipse seasons. Checked against the sky for 2026–2035: the Moon’s meetings within a day 95–100% of the time, every eclipse in a marked box.
+- **The visible sky:** on every sheet a body’s degree is the share of its month gone, (day − 1) ÷ days in the month × 30; Moon–Sun gives the Moon’s phase and place (12° east of the Sun a day; to about 1° with the [Heliomeridial Chart](https://github.com/KonchokChoepel/heliomeridial)’s Moon tables); every Sun–planet sheet prints the planet’s distance from the Sun as seen from Earth (east: evening sky, west: morning sky), so the planet in the sky is the Sun’s degree ± that figure, and a ☽ figure that moves each Moon–planet meeting to the day you will see it; Sun–Nodes marks the eclipse seasons. Checked against the sky for 2026–2035: the Moon’s meetings within a day 95–100% of the time, every eclipse in a marked box.
 - **Slow sheets:** Jupiter, Saturn, the Nodes and their pairs count one box per New Moon, the 1st of every month of the Moon sheet.
 
 [`SPECIFICATION.md`](SPECIFICATION.md) has the full rules.
@@ -60,6 +61,12 @@ python3 build_journal.py ../The_36_Calendar_Analog_Ephemeris_A4_Journal_BW.pdf
 python3 build_essay.py ../What_the_proof_against_Astrology_might_look_like.pdf
 python3 build_web.py ../docs/calendars.html                       # the live calibration page
 python3 verify_a3.py ../The_36_Calendar_Analog_Ephemeris.pdf   # recounts all 26 316 Date Finder cells from the printed rules
+python3 check_charts.py ../../heliomeridial/src   # 2,500 charts cast from the sheets, against the Swiss Ephemeris
+# the Invisible Planet Pack (optional)
+AME_PACK=invisible python3 engine2.py ../invisible/invisible_calendars.csv
+AME_PACK=invisible python3 build_pack.py a3 ../invisible/Invisible_Planet_Pack_A3.pdf
+AME_PACK=invisible python3 build_pack.py a4 ../invisible/Invisible_Planet_Pack_A4_BW.pdf
+AME_PACK=invisible python3 verify_a3.py ../invisible/Invisible_Planet_Pack_A3.pdf
 # the Empirical Edition: the same engine with codes only
 export AME_EDITION=empirical
 python3 engine2.py ../empirical/calendars_empirical.csv

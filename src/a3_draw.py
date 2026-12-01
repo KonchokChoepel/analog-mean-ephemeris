@@ -4,7 +4,7 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.platypus import Paragraph
-import engine2 as E
+import engine2 as E, ledger as Lg
 FD='/usr/share/fonts/truetype/dejavu/'
 for n in ['DejaVuSans','DejaVuSans-Bold','DejaVuSans-Oblique','DejaVuSans-BoldOblique','DejaVuSansCondensed','DejaVuSansCondensed-Bold']:
     pdfmetrics.registerFont(TTFont(n,FD+n+'.ttf'))
@@ -39,7 +39,7 @@ def section(c,x,ytop,w,text,h=17,size=10):
     return h
 
 # ---------------- the calendar grid (A3 fronts, almanac pages, A4 home set)
-SUNPAIRS=('FD','ED','DC','DB','DA')
+SUNPAIRS=tuple(E.SUNPAIR.values())
 def grid_rows(s,k,week):
     n=s['months'][k]
     if week:
@@ -117,8 +117,8 @@ def draw_calendar(c,s,x,ytop,w,h,cols,small=True,starts=True,hb=15,colgap=12,mon
                     tr=E.box_elong(s,cum[k]+i) if code in SUNPAIRS else ('◐' if E.box_eclipse(s,cum[k]+i) else '')
                     ms_=E.box_moonshift(s,cum[k]+i) if code in SUNPAIRS else 0
                     # printed on the first day of each month and wherever it changes; it holds until the next one
-                    showm=code in SUNPAIRS and code!='DA' and (i==0 or ms_!=E.box_moonshift(s,cum[k]+i-1))
-                    bl=(f"☽{ms_:+d}" if ms_ else '☽0').replace('-','−') if (code in SUNPAIRS and code!='DA') else ''
+                    showm=code in SUNPAIRS and code[1] not in E.NO_MOONSHIFT and (i==0 or ms_!=E.box_moonshift(s,cum[k]+i-1))
+                    bl=(f"☽{ms_:+d}" if ms_ else '☽0').replace('-','−') if (code in SUNPAIRS and code[1] not in E.NO_MOONSHIFT) else ''
                     sf=min(6.5,max(3.6,min(bh*0.22,bw*0.2)))
                     fT,fR='DejaVuSansCondensed','DejaVuSansCondensed-Bold' if tr!='◐' else 'DejaVuSans'
                     room=bw-2*pad-0.7
@@ -174,13 +174,15 @@ def sheet_kind(s):
     if E.EMP: return emp_kind(s)
     code=s['code']; bs=E.bodies(code)
     if len(bs)==1:
-        return {'D':'Solar year','G':'12 lunations','F':'Mercurial year','E':'Venusian year','C':'Martian year','B':'Jovian year · 1 box = 1 New Moon','A':'Saturnian year · 1 box = 1 New Moon','H':'Nodal cycle · 1 box = 1 New Moon'}[bs[0]]
+        k={'D':'Solar year','G':'12 lunations','F':'Mercurial year','E':'Venusian year','C':'Martian year','B':'Jovian year','A':'Saturnian year','H':'Nodal cycle',
+           'I':'Uranian year','J':'Neptunian year','K':'Plutonian year'}[bs[0]]
+        return k+(f' · 1 box = 1 {Lg.box_word(s)}' if s['slow'] else '')
     if code in ('GF','GE'): return '12 lunations per year · as seen from Earth'
     if code[0]=='G': return '12 conjunctions per year'
     if code=='FD': return 'three conjunction cycles per year · 36 houses'
-    return 'Conjunction cycle · months are houses'+(' · 1 box = 1 New Moon' if s['slow'] else '')
+    return 'Conjunction cycle · months are houses'+(f' · 1 box = 1 {Lg.box_word(s)}' if s['slow'] else '')
 def nm_lower(b): return {'D':'the Sun','G':'the Moon','H':'the Nodes'}.get(b,E.NAMES[b])
-def sheetno(code): return [x for x in E.all_sheets() if x['code']==code][0]['no']
+def sheetno(code): return E.number(code)
 def intro(s):
     if E.EMP: return emp_intro(s)
     code=s['code']; bs=E.bodies(code); ms=s['months']
@@ -192,22 +194,25 @@ def intro(s):
         b=bs[0]; sign=E.SIGNS[E.EXALT[b]//30]
         lo=ms.index(min(ms))+1; hi=ms.index(max(ms))+1
         ap=('apogee','perigee') if b=='D' else ('aphelion','perihelion')
-        start='Year begins at the March equinox (the Sun at 0° Aries).' if b=='D' else f'Year begins as {E.NAMES[b]} enters {sign} (heliocentric), the sign of its exaltation.'
-        slow=f' One box is one New Moon: cross off a box on the 1st of every month of the Moon sheet ({sheetno("GG")}).' if s['slow'] else ''
-        sky=(' <b>In the sky:</b> the month is the Sun’s sign and the day, less one, is about its degree.' if b=='D' else
+        start=('Year begins at the March equinox (the Sun at 0° Aries).' if b=='D' else
+               f'Year begins as {E.NAMES[b]} enters Cancer (heliocentric), Jupiter’s year marker: {E.JUPITERS[b]} of Jupiter’s cycles come within {abs(100*(float(E.period_days(b+b))/(E.JUPITERS[b]*float(E.period_days("BB")))-1)):.1f}% of one of {E.NAMES[b]}’s.' if b in E.OUTER else
+               f'Year begins as {E.NAMES[b]} enters {sign} (heliocentric), the sign of its exaltation.')
+        slow=f' One box is {Lg.box_phrase(s)}: {Lg.cross_off(s,sheetno("GG"))}.' if s['slow'] else ''
+        sky=(' <b>In the sky:</b> the month is the Sun’s sign; its degree is (day − 1) ÷ days in the month × 30, in a 30-day month the day less one.' if b=='D' else
              f' <b>In the sky:</b> {E.NAMES[b]} stands at the Sun’s degree ± its distance from the Sun on the {E.NAMES[b]}–Sun sheet ({sheetno(E.SUNPAIR[b])}).' if b in E.SUNPAIR else '')
         return f'{start} Longest months are around the {E.ORD[hi-1]} month ({ap[0]}), shortest around the {E.ORD[lo-1]} ({ap[1]}). Months change very slowly: the back of this sheet says when.{slow}{sky}'
     a,b=bs
     sign=E.SIGNS[int(E.midpoint(code)//30)]
     if a=='G' and b in E.SUNPAIR:
         pn=E.NAMES[b]; sp=E.SUNPAIR[b]; src=f"{'Sun–'+pn if sp[0]=='D' else pn+'–Sun'} sheet ({sheetno(sp)})"
-        acc={'F':'within a day in 97 months out of 100','E':'within a day every month','C':'within a day in 95 months out of 100','B':'within a day in 96 months out of 100','A':'within a day in 98 months out of 100'}[b]
+        acc={'F':'within a day in 97 months out of 100','E':'within a day every month','C':'within a day in 95 months out of 100','B':'within a day in 96 months out of 100','A':'within a day in 98 months out of 100'}.get(b,'')
         if b in ('F','E'):
             head=(f'Seen from Earth, {pn} keeps close to the Sun, so the Moon meets it once a month, near the New Moon. Year begins with the month in which they meet in {sign}, '
                   f'the sign of their mutual exaltation; twelve lunations, every month beginning at a New Moon.')
         else:
             head=(f'Year begins as the Moon meets {pn} in {sign}, the sign of their mutual exaltation. A year is 12 conjunctions: each month is one conjunction cycle, and the conjunction falls on the 1st, on average.')
         if b=='A': rule=f' <b>In the sky:</b> Saturn is slow and far, and the Moon meets it on the 1st itself, {acc}.'
+        elif b in E.OUTER: rule=f' <b>In the sky:</b> {pn} is slow and far, and the Moon meets it on the 1st itself, as with Saturn.'
         else: rule=f' <b>In the sky:</b> the Moon meets {pn} on the 1st, moved by the ☽ figure in force that day on the {src}, the last one printed on or before it: {acc}.'
         return head+rule+' The sign beside each month is counted from the mutual exaltation; it is not where the Moon meets the planet.'
     if a=='G':
@@ -220,11 +225,11 @@ def intro(s):
         cyc=('A year is three conjunction cycles, 36 houses: house n of each cycle is Mercury in the nth house of the Sun. One intercalary day, after the 36th house. ' if code=='FD'
              else f'Month n is house n: {nm_lower(a)} in the nth house of {nm_lower(b)}. ')
         conj=' (the planet behind the Sun)' if pl in ('F','E') else ''
-        moon=(f'<b>☽ figure</b> (bottom right): the days to move the Moon’s meeting with {pn} from the 1st of the Moon–{pn} month (sheet {sheetno("G"+pl)}), printed on the first day of each month and wherever it changes; it holds until the next one.' if pl!='A' else
-              'Saturn needs no ☽ figure: the Moon meets it on the 1st of the Moon–Saturn month.')
+        moon=(f'<b>☽ figure</b> (bottom right): the days to move the Moon’s meeting with {pn} from the 1st of the Moon–{pn} month (sheet {sheetno("G"+pl)}), printed on the first day of each month and wherever it changes; it holds until the next one.' if pl not in E.NO_MOONSHIFT else
+              f'{pn} needs no ☽ figure: the Moon meets it on the 1st of the Moon–{pn} month.')
         return (f'Year begins at the {E.NAMES[a]}–{E.NAMES[b]} conjunction{conj} in {sign}, their mutual exaltation. {cyc}'
                 f'<b>Figure bottom left:</b> {pn}’s distance from the Sun as seen from Earth, in degrees: E = east, in the evening sky; W = west, in the morning sky'
-                + (', 180 = opposition, retrograde around it' if pl in 'CBA' else '') + f'. {pn} in the sky = the Sun’s degree ± that figure; under about 12 it is lost in the Sun’s glare. {moon} '
+                + (', 180 = opposition, retrograde around it' if pl in 'CBAIJK' else '') + f'. {pn} in the sky = the Sun’s degree ± that figure; under about 12 it is lost in the Sun’s glare. {moon} '
                 'Two planets meet in the sky when their distances read the same, on the same side. The sign beside each house is counted from the mutual exaltation; it is not where the pair stands.')
     if code=='DH':
         return ('Year begins as the Sun meets the North Node in Taurus, their mutual exaltation. Month n is house n: the Sun in the nth house of the Nodes. '
@@ -234,12 +239,12 @@ def intro(s):
         txt=f'Year begins as {nm_lower(a)} meets the North Node in {sign}, their mutual exaltation. Month n is house n, counted forward from {nm_lower(a)}: {nm_lower(a)} in the nth house of the Nodes.'
     else:
         txt=f'Year begins at the {E.NAMES[a]}–{E.NAMES[b]} conjunction in {sign}, their mutual exaltation. Month n is house n: {nm_lower(a)} in the nth house of {nm_lower(b)}.'
-    if s['slow']: txt+=f' One box is one New Moon: cross off a box on the 1st of every month of the Moon sheet ({sheetno("GG")}).'
+    if s['slow']: txt+=f' One box is {Lg.box_phrase(s)}: {Lg.cross_off(s,sheetno("GG"))}.'
     return txt+' The sign beside each house is counted from the mutual exaltation (house 1); it is not where the pair stands, which moves on with every conjunction.'
 
 # ---------------- empirical edition texts (codes only; the key is sealed in the guide)
 def emp_kind(s):
-    code=s['code']; u=' · 1 box = 1 GG month' if s['slow'] else ''
+    code=s['code']; u=f' · 1 box = 1 {Lg.box_word(s)}' if s['slow'] else ''
     if code=='FD': return 'one year = 3 cycles · 36 months'
     if code in ('GF','GE'): return '12 months, each one GG month'
     if s['cycles']==12: return 'one year = 12 cycles · equal months'
@@ -258,7 +263,8 @@ def emp_intro(s):
     elif code=='GG': t+=' of 29 and 30 days.'
     else: t+=' of equal length.'
     if code=='HH': t+=' Months run in reverse and the days count down.'
-    if s['slow']: t+=f' One box is one month of cycle GG (sheet {sheetno("GG")}): cross off a box on day 1 of every GG month.'
+    if s['slow']: t+=(f' One box is one month of cycle GG (sheet {sheetno("GG")}): cross off a box on day 1 of every GG month.' if s['boxl']==1 else
+                      f' One box is {Lg.box_phrase(s)} (sheet {sheetno("GG")}): {Lg.cross_off(s)}.')
     t+=' The letter beside each month is a fixed label counted from the start point; it does not move.'
     return t
 def emp_shaded(s): return f'Shaded box: reference day, {s["exlabel"]}, on average.'
