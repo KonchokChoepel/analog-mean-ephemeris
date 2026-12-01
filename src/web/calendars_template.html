@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The 36 Calendars Today</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@300;500&display=swap">
+<style>
+/* VOICE: plain, exact, unhurried; a clock you can trust, not an oracle.
+   IDEA: the morning ritual of the A3 pack, all 36 sheets turned at once, each box crossed off.
+   PICTURE: the live day itself: thirty-six day boxes, each with its date written large, first days marked as on the sheets.
+   COLOUR and TYPE: the pack's gold field, ink on white, red only for a new year; Inter Tight light for dates.
+   LAYOUT: gold band with the question and the live day; settings beneath; the 36 boxes in a grid, one column of two on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16130c);--ink:light-dark(#1c1a16,#f3efe4);--quiet:light-dark(#6d675b,#b3ab98);
+--gold:#BA8E08;--goldInk:light-dark(#8a6a06,#e2b73a);--band:light-dark(#BA8E08,#3a2d05);--bandInk:light-dark(#ffffff,#f7e9bd);
+--red:light-dark(#b3261e,#ff7a70);--rule:light-dark(#e6dfcd,#3a342a);--field:light-dark(#fffdf7,#1f1b12);--tint:light-dark(#fbf3da,#2a220c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--band);color:var(--bandInk)}
+h1{font:500 clamp(32px,5vw,52px)/1.05 "Inter Tight",Inter,sans-serif;margin:0 0 10px;text-wrap:balance}
+.lead{font-size:17px;max-width:60ch;margin:0;opacity:.92}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,56px);align-items:end}
+.result{background:var(--bg);color:var(--ink);border-radius:14px;padding:clamp(18px,2.4vw,28px);box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.result p{margin:0}
+.what{font-size:15px;color:var(--quiet)}
+.big{font:300 clamp(40px,6.4vw,72px)/1.02 "Inter Tight",Inter,sans-serif;margin:8px 0 4px!important;font-variant-numeric:tabular-nums;text-wrap:balance}
+.yr{font-size:17px;margin:0 0 10px!important}.yr b{font-weight:600}
+.turn{font-size:15px}
+.turn b{color:var(--goldInk)}
+.dial{height:10px;background:var(--rule);border-radius:5px;overflow:hidden;margin:14px 0 6px}
+.dial i{display:block;height:100%;background:var(--gold);border-radius:5px}
+.ends{display:flex;justify-content:space-between;font-size:13px;color:var(--quiet)}
+.set{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) minmax(0,.7fr) auto;gap:12px;align-items:end}
+fieldset.when{border:0;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1fr) minmax(0,.9fr) minmax(0,.8fr);gap:6px}
+legend{font-size:14px;color:var(--quiet);margin:0 0 6px;padding:0;grid-column:1/-1}
+label{display:block;font-size:14px;color:var(--quiet);margin:0 0 6px}
+input,select{font:16px Inter,sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--rule);border-radius:8px;padding:10px 12px;width:100%;min-height:44px}
+input:focus,select:focus,button:focus{outline:3px solid var(--gold);outline-offset:2px}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--gold);background:transparent;color:var(--goldInk);cursor:pointer;white-space:nowrap}
+button.on{background:var(--gold);color:#fff}
+.seg{display:flex;gap:0}.seg button{border-radius:0}.seg button:first-child{border-radius:8px 0 0 8px}.seg button:last-child{border-radius:0 8px 8px 0;margin-left:-1px}
+.note{font-size:13px;color:var(--quiet);margin:10px 0 0}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:34px 0 12px}
+h2{font:600 20px/1.2 Inter,sans-serif;margin:0}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(min-width:1100px){#one{grid-template-columns:repeat(8,minmax(0,1fr))}#two{grid-template-columns:repeat(7,minmax(0,1fr))}}
+.box{border:1px solid var(--rule);border-radius:10px;padding:12px 14px 12px;background:var(--bg);display:grid;grid-template-rows:auto 1fr auto;gap:2px}
+.box.m1{background:var(--tint)}
+.box.ny{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
+.nm{font-size:13.5px;line-height:1.35;display:flex;gap:8px;justify-content:space-between;align-items:start;min-height:2.7em}
+.nm .n{color:var(--quiet);font-variant-numeric:tabular-nums}
+.gl{font-family:"Segoe UI Symbol","Noto Sans Symbols","DejaVu Sans",sans-serif;color:var(--goldInk);margin-right:4px}
+.dt{font:300 40px/1.1 "Inter Tight",Inter,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.box.m1 .dt{font-weight:500}.box.ny .dt{color:var(--red);font-weight:500}
+.sub{font-size:13px;color:var(--quiet);min-height:1.5em}
+.foot{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.mx{font-size:11.5px;color:var(--quiet);opacity:.7;white-space:nowrap;font-variant-numeric:tabular-nums}.mx .gl{margin:0 0 0 2px;color:inherit}
+.sky{font-size:13px;margin:2px 0 1px}.sky b{font-weight:600;color:var(--goldInk)}.sky .ms{white-space:nowrap;margin-left:4px;color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.chip{font-size:12px;border-radius:999px;padding:1px 8px;border:1px solid var(--rule);color:var(--quiet)}
+.chip.r{border-color:var(--red);color:var(--red)}.gl.r{color:var(--red);margin-right:3px}
+.read{border-left:3px solid var(--gold);padding:4px 0 4px 16px;margin:28px 0 0;font-size:17px;max-width:72ch}
+footer{font-size:13px;color:var(--quiet)}
+footer p{max-width:90ch}
+footer a{color:var(--goldInk)}
+.err{color:var(--red)}
+body.emp .s,body:not(.emp) .e{display:none}
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}.set{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:600px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dt{font-size:32px}.set{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap top">
+    <div>
+      <h1>Where is every cycle today?</h1>
+      <p class="lead">All thirty-six calendars, dated for this moment wherever you are, or for any day from 5000 BCE to 3000 CE. Each calendar day begins at 18:00 your time and carries the date of the day it ends in.</p>
+    </div>
+    <div class="result" aria-live="polite">
+      <p class="what" id="what"></p>
+      <p class="big" id="big"></p>
+      <p class="yr" id="yr"></p>
+      <p class="turn" id="turn"></p>
+      <div class="dial" aria-hidden="true"><i id="dial"></i></div>
+      <div class="ends"><span>18:00</span><span>midnight</span><span>18:00</span></div>
+    </div>
+  </div>
+</header>
+
+<main class="band">
+  <div class="wrap">
+    <div class="set">
+      <div><label for="tz">Your time zone</label><select id="tz"></select></div>
+      <fieldset class="when"><legend>Another date</legend>
+        <input id="dd" type="number" min="1" max="31" inputmode="numeric" placeholder="Day" aria-label="Day">
+        <select id="mm" aria-label="Month"></select>
+        <input id="yy" type="number" min="1" max="5001" inputmode="numeric" placeholder="Year" aria-label="Year">
+        <select id="era" aria-label="Era"><option>CE</option><option>BCE</option></select>
+      </fieldset>
+      <div><label for="time">At</label><input id="time" type="time"></div>
+      <div><label>&nbsp;</label><button id="now" class="on">Now</button></div>
+    </div>
+    <p class="note" id="mode"></p>
+
+    <div class="bar">
+      <h2 id="h-one">The eight cycles</h2>
+      <div class="seg" role="group" aria-label="Edition">
+        <button id="ed-std">Standard</button><button id="ed-emp">Empirical</button>
+      </div>
+    </div>
+    <div class="grid" id="one"></div>
+    <div class="bar"><h2 id="h-two">The twenty-eight pairs</h2><button id="copy">Copy all 36</button></div>
+    <div class="grid" id="two"></div>
+    <p class="read" id="read"></p>
+  </div>
+</main>
+
+<footer class="band">
+  <div class="wrap">
+    <p>Dates are written day/month, as on the sheets read across. Every date here comes from the same arithmetic as the printed calendars: each calendar's whole-day years, its rotating new-year hour, its intercalary day and its correction tiers, from 5000 BCE to 3000 CE. <span class="s">A planet’s</span><span class="e">A cycle’s</span> months follow the calendars’ month-length rule, sized from its orbit in each era, so a date in antiquity falls in that era’s months while today’s printed sheets keep theirs. Civil leap years are handled for you; dates before 15 October 1582 are read in the Julian calendar, as historians write them. A tinted box is the first day of a month; a red box is a new year. <span class="s">In the corner of each card stands the degree that marks its new year: a planet’s exaltation, or a pair’s mutual exaltation, the midpoint of their two, written as degree-day and sign-month.</span> <span class="s">Under the date, the planets and their Sun pairs show the distance from the Sun as seen from Earth, east in the evening sky, west in the morning; the ☽ figure is the days to move the Moon’s meeting with that planet from the 1st of its Moon month; ◐ marks an eclipse season on Sun–Nodes. These are the figures printed on the sheets, from the mean orbits.</span><span class="e">Under the date, each card counts its place in the year: the day (on the slow calendars, the box) since that cycle’s new year, out of the year’s length.</span> <span class="s">On the slow calendars one box is one Moon month, so their day number counts Moon months.</span><span class="e">On the slow calendars one box is one month of cycle G, so their day number counts those months.</span> Your settings stay in this browser only.</p>
+    <p>The 36 Calendar Analog Ephemeris · Aidan John Walsh · CC BY-SA 4.0 · <a href="https://github.com/KonchokChoepel/analog-mean-ephemeris">github.com/KonchokChoepel</a></p>
+  </div>
+</footer>
+
+<script type="application/json" id="data">/*DATA*/</script>
+<script>
+{
+/* CORE: the ledger rules, shared with the test */
+const D = JSON.parse(document.getElementById("data").textContent);
+const fl = Math.floor, mod = (a, n) => ((a % n) + n) % n;
+const F = (s, n) => { let t = n * (24 * s.d + s.s); for (const [N, c] of s.tiers) t += c * fl(n / N); return t; };
+const hrs = (s, y) => s.a0 + F(s, y - 1);                  /* hours from the anchor to the start of own year y */
+const start = (s, y) => s.base + fl(hrs(s, y) / 24);
+for (const s of D.sheets) s.mean = 24 * s.d + s.s + s.tiers.reduce((a, [N, c]) => a + c / N, 0);
+function yearOf(s, u) {
+  let y = fl((u - s.base) * 24 / s.mean) + 1;
+  while (start(s, y) > u) y--;
+  while (start(s, y + 1) <= u) y++;
+  return y;
+}
+function monthsOf(s, y) { const g = s.segs; let lo = 0, hi = g.length; while (lo < hi) { const m = (lo + hi) >> 1; if (g[m][0] <= y) lo = m + 1; else hi = m; } return g[lo - 1][1]; }
+const GG = D.sheets[0];
+function moonK(o) {                                       /* Moon month count: the slow calendars' box */
+  const y = yearOf(GG, o), m = monthsOf(GG, y); let c = start(GG, y), i = 0;
+  while (i < 11 && c + m[i] <= o) { c += m[i]; i++; }
+  return y * 12 + i;
+}
+function locate(s, ord) {
+  const u = s.slow ? moonK(ord) : ord, y = yearOf(s, u), box = u - start(s, y) + 1, ms = monthsOf(s, y);
+  let m, dd, ic = false;
+  if (box === s.d + 1) { m = ms.length; dd = ms[m - 1] + 1; ic = true; }
+  else { m = 0; let c = 0; while (c + ms[m] < box) { c += ms[m]; m++; } m++; dd = box - c; }
+  if (s.code === "HH") dd = ic ? 0 : ms[m - 1] - dd + 1;
+  return { y, box, len: start(s, y + 1) - start(s, y), m, dd, ic, hour: mod(hrs(s, y), 24) + 1, first: !ic && (s.code === "HH" ? dd === ms[m - 1] : dd === 1) };
+}
+const folvasin = ord => locate(D.sheets[3], ord).y + D.folv;
+/* the sky figures printed on the sheets, from the mean orbits (engine2: box_elong, box_moonshift, box_eclipse) */
+const SK = D.sky, RAD = Math.PI / 180;
+const wrap = x => mod(x + 180, 360) - 180;
+const rhe = x => { const f = Math.floor(x), r = x - f; return r > 0.5 ? f + 1 : r < 0.5 ? f : (f % 2 === 0 ? f : f + 1); };  /* round half to even */
+function sky(code, box) {
+  const p = SK.pairs[code], t = box - 1, ph = 360 * mod((t + 0.5) / p.P, 1), sep = p.ahead ? ph : -ph, a = SK.radius[p.b];
+  const g = Math.atan2(a * Math.sin(sep * RAD), a * Math.cos(sep * RAD) + 1) / RAD, dlt = wrap(g - sep);
+  const v = rhe(Math.abs(g)), el = v === 0 ? "0" : v >= 180 ? "180" : v + (g > 0 ? "E" : "W");
+  const R = SK.rate, d = (p.b === "F" || p.b === "E") ? g / (R.G - R.D) : dlt / (R.G - R[p.b]);
+  return { el, v, side: v === 0 || v >= 180 ? "" : g > 0 ? "E" : "W", moon: code === "DA" ? null : rhe(d) };
+}
+function eclipse(box) { const th = 360 * mod((box - 1 + 0.5) / SK.nodes, 1); return Math.min(th, Math.abs(th - 180), 360 - th) <= SK.limit; }
+/* civil dates: Julian before 15 October 1582, Gregorian from then on; ordinal 1 = 1 January 1 (Gregorian) */
+const GREG = 2299161;
+function jdn(y, m, d, greg) {
+  const a = fl((14 - m) / 12), yy = y + 4800 - a, mm = m + 12 * a - 3;
+  return d + fl((153 * mm + 2) / 5) + 365 * yy + fl(yy / 4) + (greg ? -fl(yy / 100) + fl(yy / 400) - 32045 : -32083);
+}
+const isGreg = (y, m, d) => y > 1582 || (y === 1582 && (m > 10 || (m === 10 && d >= 15)));
+const civilOrd = (y, m, d) => jdn(y, m, d, isGreg(y, m, d)) - 1721425;
+function civilOf(o) {
+  const J = o + 1721425, greg = J >= GREG, sh = greg ? 0 : 2000;
+  const Jp = J + sh * 1461;
+  let f = Jp + 1401; if (greg) f += fl((fl((4 * Jp + 274277) / 146097) * 3) / 4) - 38;
+  const e = 4 * f + 3, g = fl((e % 1461) / 4), h = 5 * g + 2;
+  const d = fl((h % 153) / 5) + 1, m = ((fl(h / 153) + 2) % 12) + 1, y = fl(e / 1461) - 4716 + fl((14 - m) / 12) - 4 * sh;
+  return { y, m, d, greg, wd: mod(J, 7) };
+}
+/* END CORE */
+
+const $ = id => document.getElementById(id);
+const esc = v => String(v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const GL = {G:"☽", F:"☿", E:"♀", D:"☉", C:"♂", B:"♃", A:"♄", H:"☊"};
+const SIGNS = ["Aries","Taurus","Gemini","Cancer","Leo","Virgo","Libra","Scorpio","Sagittarius","Capricorn","Aquarius","Pisces"];
+const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const WD = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+const LO = civilOrd(D.lo, 1, 1), HI = civilOrd(D.hi, 12, 31);
+const yearText = y => y > 0 ? String(y) : (1 - y) + " BCE";
+function fmtOrd(o) { const c = civilOf(o); return `${WD[c.wd]}, ${c.d} ${MON[c.m - 1]} ${yearText(c.y)}${c.greg ? "" : " (Julian)"}`; }
+const monthLen = (y, m) => { const n = civilOrd(m === 12 ? y + 1 : y, m === 12 ? 1 : m + 1, 1) - civilOrd(y, m, 1); return y === 1582 && m === 10 ? 31 : n; };
+
+let st = {tz: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC", ed: "std"};
+try { const s = JSON.parse(localStorage.getItem("ame-today")); if (s && s.tz) st = Object.assign(st, {tz: s.tz, ed: s.ed === "emp" ? "emp" : "std"}); } catch (e) {}
+const save = () => { try { localStorage.setItem("ame-today", JSON.stringify({tz: st.tz, ed: st.ed})); } catch (e) {} };
+
+let zones = [];
+try { zones = Intl.supportedValuesOf("timeZone"); } catch (e) {}
+if (!zones.includes(st.tz)) zones.unshift(st.tz);
+if (!zones.includes("UTC")) zones.push("UTC");
+$("tz").innerHTML = zones.map(z => `<option${z === st.tz ? " selected" : ""}>${esc(z)}</option>`).join("");
+$("mm").innerHTML = `<option value="">Month</option>` + MON.map((m, i) => `<option value="${i + 1}">${m}</option>`).join("");
+
+function nowIn(tz) {
+  const p = {};
+  for (const x of new Intl.DateTimeFormat("en-GB", {timeZone: tz, year:"numeric", month:"2-digit", day:"2-digit", hour:"2-digit", minute:"2-digit", hourCycle:"h23"}).formatToParts(new Date())) p[x.type] = +x.value;
+  return {y: p.year, m: p.month, d: p.day, h: p.hour % 24, min: p.minute};
+}
+const single = s => s.code[0] === s.code[1];
+const PAIR_OF = {F:"FD", E:"ED", C:"DC", B:"DB", A:"DA"};
+const SG = ["\u2648","\u2649","\u264A","\u264B","\u264C","\u264D","\u264E","\u264F","\u2650","\u2651","\u2652","\u2653"];
+function mx(s) {                                         /* the pair's new-year marker: its mutual exaltation, as degree-day and sign-month */
+  if (s.mid === null || st.ed === "emp") return "";
+  const sg = Math.floor(s.mid / 30), day = Math.floor(s.mid % 30) + 1;
+  const one = single(s), tip = st.ed === "emp" ? `the degree that marks this ${one ? "cycle" : "pair"}'s new year` : `${one ? "exaltation" : "mutual exaltation"}, ${SIGNS[sg]}: the degree that marks this ${one ? "calendar" : "pair"}'s new year`;
+  return `<span class="mx" title="${esc(tip)}">${day}${st.ed === "emp" ? " " + "abcdefghijkl"[sg] : `<span class="gl">${SG[sg]}\uFE0E</span>`}</span>`;
+}
+const label = s => st.ed === "emp" ? (single(s) ? s.code[0] : s.code[0] + "–" + s.code[1]) : s.title.replace(" – ", "–");
+const glyph = s => st.ed === "emp" ? "" : `<span class="gl" aria-hidden="true">${(single(s) ? GL[s.code[0]] : GL[s.code[0]] + GL[s.code[1]]).replace(/(.)/gu, "$1︎")}</span>`;
+const monthWord = (s, m) => st.ed === "emp" ? "month " + "abcdefghijkl"[SIGNS.indexOf(s.signs[m - 1])] : s.signs[m - 1];
+
+function card(s, ord) {
+  const r = locate(s, ord);
+  const sub = single(s) ? monthWord(s, r.m) : s.code === "FD" ? "cycle " + Math.ceil(r.m / 12) + " of 3" : "";
+  const chips = [];
+  let skyLine = "";
+  const pair = single(s) ? PAIR_OF[s.code[0]] : (SK.pairs[s.code] ? s.code : null);
+  if (st.ed === "emp") skyLine = `<div class="sky">${s.slow ? "box" : "day"} <b>${r.box}</b> of ${r.len}</div>`;
+  else if (pair) {
+    const k = sky(pair, pair === s.code ? r.box : locate(D.sheets.find(x => x.code === pair), ord).box);
+    const where = k.v === 0 ? "with the Sun" : k.v >= 180 ? "opposite the Sun" : k.side === "E" ? "evening" : "morning";
+    skyLine = `<div class="sky"><b>${k.v === 0 || k.v >= 180 ? k.v + "\u00B0" : k.v + "\u00B0 " + k.side}</b> ${where}` +
+      (pair === s.code && k.moon !== null ? ` <span class="ms">${st.ed === "emp" ? "G" : "\u263D\uFE0E"} ${k.moon > 0 ? "+" : k.moon < 0 ? "\u2212" : ""}${Math.abs(k.moon)}</span>` : "") + `</div>`;
+  }
+  if (st.ed !== "emp" && s.code === "DH" && eclipse(r.box)) chips.push(`<span class="chip r"><span class="gl r">\u25D0\uFE0E</span>eclipse season</span>`);
+  if (r.box === 1) chips.push(`<span class="chip r">new year, hour ${r.hour}</span>`);
+  if (r.ic) chips.push(`<span class="chip">intercalary day</span>`);
+  if (s.slow) chips.push(`<span class="chip">${st.ed === "emp" ? "G months" : "Moon months"}</span>`);
+  if (s.code === "HH") chips.push(`<span class="chip">counts down</span>`);
+  const cls = "box" + (r.box === 1 ? " ny" : r.first ? " m1" : "");
+  return {html: `<div class="${cls}"><div class="nm"><span>${glyph(s)}${esc(label(s))}</span><span class="n">${s.no}</span></div>` +
+    `<div class="dt">${r.dd}/${r.m}</div><div>${skyLine}<div class="foot"><span class="sub">${esc(sub)}</span>${mx(s)}</div><div class="chips">${chips.join("")}</div></div></div>`,
+    text: `${s.no}. ${label(s)} ${r.dd}/${r.m}${r.ic ? " (intercalary)" : ""}`};
+}
+const span = mins => { const H = Math.floor(mins / 60), M = mins % 60; return (H ? H + " h " : "") + M + " m"; };
+
+function picked() {
+  const d = +$("dd").value, m = +$("mm").value, yv = +$("yy").value;
+  if (!d && !m && !yv) return null;
+  if (!d || !m || !yv) return {err: "Enter a day, a month and a year."};
+  const y = $("era").value === "BCE" ? 1 - yv : yv;
+  if (y < D.lo || y > D.hi) return {err: "Choose a year from 5000 BCE to 3000 CE."};
+  if (y === 1582 && m === 10 && d > 4 && d < 15) return {err: "5 to 14 October 1582 never happened: the Julian calendar ended on the 4th and the Gregorian began on the 15th."};
+  if (d > monthLen(y, m)) return {err: `${MON[m - 1]} has ${monthLen(y, m)} days that year.`};
+  const [h, min] = ($("time").value || "12:00").split(":").map(Number);
+  return {y, m, d, h, min};
+}
+
+let lastText = "";
+function render() {
+  const p = picked(), live = !p;
+  $("now").classList.toggle("on", live);
+  $("ed-std").classList.toggle("on", st.ed === "std"); $("ed-emp").classList.toggle("on", st.ed === "emp");
+  document.body.classList.toggle("emp", st.ed === "emp");
+  const stop = msg => { $("mode").innerHTML = `<span class="err">${esc(msg)}</span>`; for (const id of ["what", "big", "yr", "turn", "one", "two"]) $(id).textContent = ""; $("dial").style.width = "0"; lastText = ""; };
+  if (p && p.err) return stop(p.err);
+  const t = live ? nowIn(st.tz) : p;
+  const civ = civilOrd(t.y, t.m, t.d), ord = civ + (t.h >= 18 ? 1 : 0), calHour = (t.h + 6) % 24 + 1;
+  if (ord < LO || ord > HI) return stop("Choose a date from 5000 BCE to 3000 CE.");
+  const hm = String(t.h).padStart(2, "0") + ":" + String(t.min).padStart(2, "0");
+  $("what").textContent = (live ? `In ${st.tz} it is ${hm}` : `At ${hm} on ${fmtOrd(civ)}`) + `, hour ${calHour} of the calendar day dated ${fmtOrd(ord)}.`;
+  const sun = locate(D.sheets[3], ord), fy = sun.y + D.folv;
+  $("big").textContent = st.ed === "emp" ? `${sun.dd}/${sun.m}` : `${sun.dd} ${D.sheets[3].signs[sun.m - 1]}`;
+  $("yr").innerHTML = st.ed === "emp" ? `Cycle D, year <b>${fy}</b>` : `Folvasin year <b>${fy}</b>`;
+  const left = ((1080 - (t.h * 60 + t.min)) % 1440 + 1440) % 1440 || 1440, past = 1440 - left;
+  $("turn").innerHTML = !live ? (t.h >= 18 ? "After 18:00, so the next day’s date applies." : "Before 18:00, so this day’s date applies.")
+    : t.h >= 18 && past < 360 ? `The day turned at 18:00, <b>${span(past)}</b> ago.` : `The next day begins at 18:00, in <b>${span(left)}</b>.`;
+  $("dial").style.width = (100 * past / 1440).toFixed(1) + "%";
+  $("mode").textContent = live ? "Showing now. Enter another date to look up a birth, a journal entry or an event in history." : ($("time").value ? "Showing the date you entered." : "No time given, so midday is assumed; a birth or event after 18:00 belongs to the next calendar day.") + " Press Now to return to the live day.";
+  const all = D.sheets.map(s => card(s, ord));
+  $("one").innerHTML = all.slice(0, 8).map(c => c.html).join("");
+  $("two").innerHTML = all.slice(8).map(c => c.html).join("");
+  $("h-one").textContent = st.ed === "emp" ? "The eight cycles, A to H" : "The eight cycles";
+  $("read").textContent = st.ed === "emp" ? "Read a pair as its faster cycle’s day in the slower cycle’s month: G–C 18/4 is the 18th day of G in the 4th month of C." :
+    "Read a pair as the faster body’s day in the slower body’s month: Moon–Mars 18/4 is the Moon on the 18th of the 4th of Mars.";
+  lastText = `${fmtOrd(ord)}, ${st.ed === "emp" ? "D " + sun.dd + "/" + sun.m + ", year " : sun.dd + " " + D.sheets[3].signs[sun.m - 1] + ", Folvasin "}${fy}\n` + all.map(c => c.text).join("\n");
+}
+
+$("tz").addEventListener("change", e => { st.tz = e.target.value; save(); render(); });
+for (const id of ["dd", "mm", "yy", "era", "time"]) $(id).addEventListener("input", render);
+$("now").addEventListener("click", () => { for (const id of ["dd", "yy", "time"]) $(id).value = ""; $("mm").value = ""; $("era").value = "CE"; render(); });
+$("ed-std").addEventListener("click", () => { st.ed = "std"; save(); render(); });
+$("ed-emp").addEventListener("click", () => { st.ed = "emp"; save(); render(); });
+$("copy").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(lastText); $("copy").textContent = "Copied"; }
+  catch (e) { $("copy").textContent = "Copy not allowed here"; }
+  setTimeout(() => { $("copy").textContent = "Copy all 36"; }, 1800);
+});
+render();
+setInterval(() => { if (!picked()) render(); }, 20000);
+}
+</script>
+</body>
+</html>

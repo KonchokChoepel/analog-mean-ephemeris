@@ -22,6 +22,7 @@ Thirty-six calendars: the Moon, Mercury, Venus, the Sun, Mars, Jupiter, Saturn a
 | [`36_Calendars_A4_BW.pdf`](36_Calendars_A4_BW.pdf) | **The A4 home set**: a two-page calibration guide (setting each sheet by counting from its year in progress, an ephemeris only to check; the rotating new year and corrections for every sheet), then the 36 calendars in black and white, for cheap home printing |
 | [`The_36_Calendar_Analog_Ephemeris_A4_Journal_BW.pdf`](The_36_Calendar_Analog_Ephemeris_A4_Journal_BW.pdf) | The A4 journal, one sheet per weekday |
 | [`What_the_proof_against_Astrology_might_look_like.pdf`](What_the_proof_against_Astrology_might_look_like.pdf) | One page: what a disproof would look like, and the use of the work regardless |
+| [`docs/calendars.html`](docs/calendars.html) | **The 36 Calendars Today**: all 36 dates for this moment in your time zone, or for any day from 5000 BCE to 3000 CE (Julian dates before 1582); open it in any browser |
 | [`One_Page_Introduction.pdf`](One_Page_Introduction.pdf) | One page that shows what this is |
 | [`calendars.csv`](calendars.csv) | Every number of every sheet |
 | [`empirical/`](empirical/) | **The Empirical Edition**: the same 36 calendars, day for day, with codes only (A–H for the cycles, a–l for the sectors) and no interpretation, for blind retrospective pattern analysis. A3 pack (104 pages, with an analysis protocol, closing with the essay), the A4 home set (calibration guide, calendars, the essay, and on the last sheet the key, to be cut off and sealed until the analysis is done), A4 journal page, CSV |
@@ -53,6 +54,7 @@ python3 build_calendars.py /tmp/cal.pdf && python3 build_guide.py /tmp/guide.pdf
 python3 assemble.py a4 ../36_Calendars_A4_BW.pdf /tmp/guide.pdf /tmp/cal.pdf
 python3 build_journal.py ../The_36_Calendar_Analog_Ephemeris_A4_Journal_BW.pdf
 python3 build_essay.py ../What_the_proof_against_Astrology_might_look_like.pdf
+python3 build_web.py ../docs/calendars.html                       # the live calibration page
 python3 verify_a3.py ../The_36_Calendar_Analog_Ephemeris.pdf   # recounts all 26 316 Date Finder cells from the printed rules
 # the Empirical Edition: the same engine with codes only
 export AME_EDITION=empirical
