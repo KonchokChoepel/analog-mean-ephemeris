@@ -44,6 +44,8 @@ button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radi
 button.on{background:var(--gold);color:#fff}
 .seg{display:flex;gap:0}.seg button{border-radius:0}.seg button:first-child{border-radius:8px 0 0 8px}.seg button:last-child{border-radius:0 8px 8px 0;margin-left:-1px}
 .note{font-size:13px;color:var(--quiet);margin:10px 0 0}
+.set.nat{margin-top:14px}.natnote{font-size:14px;color:var(--quiet);margin:0;align-self:center}
+.natl{font-size:12px;color:var(--quiet);margin-top:3px;font-variant-numeric:tabular-nums}.natl b{color:var(--goldInk);font-weight:600}.natl.ret b{color:var(--red)}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:34px 0 12px}
 h2{font:600 20px/1.2 Inter,sans-serif;margin:0}
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
@@ -104,6 +106,17 @@ body.emp .s,body:not(.emp) .e{display:none}
       <div><label for="time">At</label><input id="time" type="time"></div>
       <div><label>&nbsp;</label><button id="now" class="on">Now</button></div>
     </div>
+    <div class="set nat">
+      <p class="natnote">Enter your birth to see, on every card, your natal date, how far round its cycle today stands, and when it next returns.</p>
+      <fieldset class="when"><legend>Your birth</legend>
+        <input id="bd" type="number" min="1" max="31" inputmode="numeric" placeholder="Day" aria-label="Birth day">
+        <select id="bm" aria-label="Birth month"></select>
+        <input id="by" type="number" min="1" max="5001" inputmode="numeric" placeholder="Year" aria-label="Birth year">
+        <select id="bera" aria-label="Birth era"><option>CE</option><option>BCE</option></select>
+      </fieldset>
+      <div><label for="bt">Born at</label><input id="bt" type="time"></div>
+      <div><label>&nbsp;</label><button id="bclear">Clear</button></div>
+    </div>
     <p class="note" id="mode"></p>
 
     <div class="bar">
@@ -121,7 +134,7 @@ body.emp .s,body:not(.emp) .e{display:none}
 
 <footer class="band">
   <div class="wrap">
-    <p>Dates are written day/month, as on the sheets read across. Every date here comes from the same arithmetic as the printed calendars: each calendar's whole-day years, its rotating new-year hour, its intercalary day and its correction tiers, from 5000 BCE to 3000 CE. <span class="s">A planet’s</span><span class="e">A cycle’s</span> months follow the calendars’ month-length rule, sized from its orbit in each era, so a date in antiquity falls in that era’s months while today’s printed sheets keep theirs. Civil leap years are handled for you; dates before 15 October 1582 are read in the Julian calendar, as historians write them. A tinted box is the first day of a month; a red box is a new year. <span class="s">In the corner of each card stands the degree that marks its new year: a planet’s exaltation, or a pair’s mutual exaltation, the midpoint of their two, written as degree-day and sign-month.</span> <span class="s">Under the date, the planets and their Sun pairs show the distance from the Sun as seen from Earth, east in the evening sky, west in the morning; the ☽ figure is the days to move the Moon’s meeting with that planet from the 1st of its Moon month; ◐ marks an eclipse season on Sun–Nodes. These are the figures printed on the sheets, from the mean orbits.</span><span class="e">Under the date, each card counts its place in the year: the day (on the slow calendars, the box) since that cycle’s new year, out of the year’s length.</span> <span class="s">On the slow calendars one box is one Moon month, so their day number counts Moon months.</span><span class="e">On the slow calendars one box is one month of cycle G, so their day number counts those months.</span> Your settings stay in this browser only.</p>
+    <p>Dates are written day/month, as on the sheets read across. Every date here comes from the same arithmetic as the printed calendars: each calendar's whole-day years, its rotating new-year hour, its intercalary day and its correction tiers, from 5000 BCE to 3000 CE. <span class="s">A planet’s</span><span class="e">A cycle’s</span> months follow the calendars’ month-length rule, sized from its orbit in each era, so a date in antiquity falls in that era’s months while today’s printed sheets keep theirs. Civil leap years are handled for you; dates before 15 October 1582 are read in the Julian calendar, as historians write them. A tinted box is the first day of a month; a red box is a new year. <span class="s">In the corner of each card stands the degree that marks its new year: a planet’s exaltation, or a pair’s mutual exaltation, the midpoint of their two, written as degree-day and sign-month.</span> <span class="s">Under the date, the planets and their Sun pairs show the distance from the Sun as seen from Earth, east in the evening sky, west in the morning; the ☽ figure is the days to move the Moon’s meeting with that planet from the 1st of its Moon month; ◐ marks an eclipse season on Sun–Nodes. These are the figures printed on the sheets, from the mean orbits.</span><span class="e">Under the date, each card counts its place in the year: the day (on the slow calendars, the box) since that cycle’s new year, out of the year’s length.</span> <span class="s">On the slow calendars one box is one Moon month, so their day number counts Moon months.</span><span class="e">On the slow calendars one box is one month of cycle G, so their day number counts those months.</span> With your birth entered, each card adds your natal date on that calendar, how far round its cycle today stands (0° is a return, 180° the halfway point), and the date of its next return; on the slow calendars a return is given by its Moon month. Your settings stay in this browser only.</p>
     <p>The 36 Calendar Analog Ephemeris · Aidan John Walsh · CC BY-SA 4.0 · <a href="https://github.com/KonchokChoepel/analog-mean-ephemeris">github.com/KonchokChoepel</a></p>
   </div>
 </footer>
@@ -170,6 +183,28 @@ function sky(code, box) {
   return { el, v, side: v === 0 || v >= 180 ? "" : g > 0 ? "E" : "W", moon: code === "DA" ? null : rhe(d) };
 }
 function eclipse(box) { const th = 360 * mod((box - 1 + 0.5) / SK.nodes, 1); return Math.min(th, Math.abs(th - 180), 360 - th) <= SK.limit; }
+/* natal returns: the same box (same month and day) in a later year of the same sheet; on Mercury-Sun, in any of its three cycles */
+function moonStart(k) { const y = fl(k / 12), i = k - 12 * y, m = monthsOf(GG, y); let c = start(GG, y); for (let j = 0; j < i; j++) c += m[j]; return c; }
+const unitOf = (s, ord) => s.slow ? moonK(ord) : ord;
+const ordOf = (s, u) => s.slow ? moonStart(u) : u;
+function natalOf(s, ord) {
+  const r = locate(s, ord), ms = monthsOf(s, r.y); let c = 0; for (let j = 0; j < r.m - 1; j++) c += ms[j];
+  return { r, mi: s.code === "FD" ? (r.m - 1) % 12 : r.m - 1, pos: r.box - c, ic: r.ic };
+}
+function returnsIn(s, y, n) {
+  const ms = monthsOf(s, y), y0 = start(s, y), len = start(s, y + 1) - y0, out = [];
+  if (n.ic) { if (len === s.d + 1) out.push(y0 + s.d); return out; }
+  const cum = [0]; for (const m of ms) cum.push(cum[cum.length - 1] + m);
+  for (const i of (s.code === "FD" ? [n.mi, n.mi + 12, n.mi + 24] : [n.mi])) if (n.pos <= ms[i]) out.push(y0 + cum[i] + n.pos - 1);
+  return out;
+}
+function phase(s, natOrd, ord) {
+  const n = natalOf(s, natOrd), u = unitOf(s, ord), y = yearOf(s, u);
+  let us = []; for (let k = y - 2; k <= y + 3; k++) us = us.concat(returnsIn(s, k, n));
+  let k = y + 4; while (!us.some(x => x > u)) { us = us.concat(returnsIn(s, k, n)); k++; }
+  const prev = Math.max(...us.filter(x => x <= u)), next = Math.min(...us.filter(x => x > u));
+  return { natal: n.r, deg: Math.round(360 * (u - prev) / (next - prev)) % 360, today: u === prev, next: ordOf(s, next), prev: ordOf(s, prev) };
+}
 /* civil dates: Julian before 15 October 1582, Gregorian from then on; ordinal 1 = 1 January 1 (Gregorian) */
 const GREG = 2299161;
 function jdn(y, m, d, greg) {
@@ -208,7 +243,8 @@ try { zones = Intl.supportedValuesOf("timeZone"); } catch (e) {}
 if (!zones.includes(st.tz)) zones.unshift(st.tz);
 if (!zones.includes("UTC")) zones.push("UTC");
 $("tz").innerHTML = zones.map(z => `<option${z === st.tz ? " selected" : ""}>${esc(z)}</option>`).join("");
-$("mm").innerHTML = `<option value="">Month</option>` + MON.map((m, i) => `<option value="${i + 1}">${m}</option>`).join("");
+$("mm").innerHTML = $("bm").innerHTML = `<option value="">Month</option>` + MON.map((m, i) => `<option value="${i + 1}">${m}</option>`).join("");
+try { const v = JSON.parse(localStorage.getItem("ame-natal")); if (Array.isArray(v)) ["bd", "bm", "by", "bera", "bt"].forEach((id, i) => { if (v[i]) $(id).value = v[i]; }); } catch (e) {}
 
 function nowIn(tz) {
   const p = {};
@@ -248,25 +284,39 @@ function card(s, ord) {
   if (s.code === "HH") chips.push(`<span class="chip">counts down</span>`);
   const cls = "box" + (r.box === 1 ? " ny" : r.first ? " m1" : "");
   return {html: `<div class="${cls}"><div class="nm"><span>${glyph(s)}${esc(label(s))}</span><span class="n">${s.no}</span></div>` +
-    `<div class="dt">${r.dd}/${r.m}</div><div>${skyLine}<div class="foot"><span class="sub">${esc(sub)}</span>${mx(s)}</div><div class="chips">${chips.join("")}</div></div></div>`,
-    text: `${s.no}. ${label(s)} ${r.dd}/${r.m}${r.ic ? " (intercalary)" : ""}`};
+    `<div class="dt">${r.dd}/${r.m}</div><div>${skyLine}<div class="foot"><span class="sub">${esc(sub)}</span>${mx(s)}</div>${natLine(s, ord)}<div class="chips">${chips.join("")}</div></div></div>`,
+    text: `${s.no}. ${label(s)} ${r.dd}/${r.m}${r.ic ? " (intercalary)" : ""}` + natText(s, ord)};
 }
+let NAT = null;                                          /* the calendar day of birth, as an ordinal */
+const shortOrd = o => { const c = civilOf(o); return `${c.d} ${MON[c.m - 1]} ${yearText(c.y)}`; };
+function natLine(s, ord) {
+  if (NAT === null) return "";
+  const p = phase(s, NAT, ord), wait = p.next - ord;
+  const when = p.today ? "return today" : s.slow ? `next return ${shortOrd(p.next)} (Moon month)` : `next return ${shortOrd(p.next)}${wait < 400 ? `, in ${wait} day${wait === 1 ? "" : "s"}` : ""}`;
+  return `<div class="natl${p.today ? " ret" : ""}">natal ${p.natal.dd}/${p.natal.m} \u00B7 <b>${p.deg}\u00B0</b> \u00B7 ${esc(st.ed === "emp" ? when.replace("Moon month", "G month") : when)}</div>`;
+}
+function natText(s, ord) { if (NAT === null) return ""; const p = phase(s, NAT, ord); return ` | natal ${p.natal.dd}/${p.natal.m}, ${p.deg}\u00B0, next return ${shortOrd(p.next)}`; }
 const span = mins => { const H = Math.floor(mins / 60), M = mins % 60; return (H ? H + " h " : "") + M + " m"; };
 
-function picked() {
-  const d = +$("dd").value, m = +$("mm").value, yv = +$("yy").value;
+function picked(ids = ["dd", "mm", "yy", "era", "time"]) {
+  const [di, mi, yi, ei, ti] = ids;
+  const d = +$(di).value, m = +$(mi).value, yv = +$(yi).value;
   if (!d && !m && !yv) return null;
   if (!d || !m || !yv) return {err: "Enter a day, a month and a year."};
-  const y = $("era").value === "BCE" ? 1 - yv : yv;
+  const y = $(ei).value === "BCE" ? 1 - yv : yv;
   if (y < D.lo || y > D.hi) return {err: "Choose a year from 5000 BCE to 3000 CE."};
   if (y === 1582 && m === 10 && d > 4 && d < 15) return {err: "5 to 14 October 1582 never happened: the Julian calendar ended on the 4th and the Gregorian began on the 15th."};
   if (d > monthLen(y, m)) return {err: `${MON[m - 1]} has ${monthLen(y, m)} days that year.`};
-  const [h, min] = ($("time").value || "12:00").split(":").map(Number);
-  return {y, m, d, h, min};
+  const [h, min] = ($(ti).value || "12:00").split(":").map(Number);
+  return {y, m, d, h, min, timed: !!$(ti).value};
 }
 
 let lastText = "";
 function render() {
+  const b = picked(["bd", "bm", "by", "bera", "bt"]);
+  NAT = b && !b.err ? civilOrd(b.y, b.m, b.d) + (b.h >= 18 ? 1 : 0) : null;
+  if (NAT !== null && (NAT < LO || NAT > HI)) NAT = null;
+  try { localStorage.setItem("ame-natal", JSON.stringify(["bd", "bm", "by", "bera", "bt"].map(id => $(id).value))); } catch (e) {}
   const p = picked(), live = !p;
   $("now").classList.toggle("on", live);
   $("ed-std").classList.toggle("on", st.ed === "std"); $("ed-emp").classList.toggle("on", st.ed === "emp");
@@ -285,18 +335,20 @@ function render() {
   $("turn").innerHTML = !live ? (t.h >= 18 ? "After 18:00, so the next day’s date applies." : "Before 18:00, so this day’s date applies.")
     : t.h >= 18 && past < 360 ? `The day turned at 18:00, <b>${span(past)}</b> ago.` : `The next day begins at 18:00, in <b>${span(left)}</b>.`;
   $("dial").style.width = (100 * past / 1440).toFixed(1) + "%";
-  $("mode").textContent = live ? "Showing now. Enter another date to look up a birth, a journal entry or an event in history." : ($("time").value ? "Showing the date you entered." : "No time given, so midday is assumed; a birth or event after 18:00 belongs to the next calendar day.") + " Press Now to return to the live day.";
+  const bnote = b && b.err ? " Birth: " + b.err : NAT !== null ? ` Natal calendar day: ${fmtOrd(NAT)}${b.timed ? "" : " (no birth time given, so midday is assumed)"}.` : "";
+  $("mode").textContent = (live ? "Showing now. Enter another date to look up a birth, a journal entry or an event in history." : ($("time").value ? "Showing the date you entered." : "No time given, so midday is assumed; a birth or event after 18:00 belongs to the next calendar day.") + " Press Now to return to the live day.") + bnote;
   const all = D.sheets.map(s => card(s, ord));
   $("one").innerHTML = all.slice(0, 8).map(c => c.html).join("");
   $("two").innerHTML = all.slice(8).map(c => c.html).join("");
   $("h-one").textContent = st.ed === "emp" ? "The eight cycles, A to H" : "The eight cycles";
   $("read").textContent = st.ed === "emp" ? "Read a pair as its faster cycle’s day in the slower cycle’s month: G–C 18/4 is the 18th day of G in the 4th month of C." :
     "Read a pair as the faster body’s day in the slower body’s month: Moon–Mars 18/4 is the Moon on the 18th of the 4th of Mars.";
-  lastText = `${fmtOrd(ord)}, ${st.ed === "emp" ? "D " + sun.dd + "/" + sun.m + ", year " : sun.dd + " " + D.sheets[3].signs[sun.m - 1] + ", Folvasin "}${fy}\n` + all.map(c => c.text).join("\n");
+  lastText = `${fmtOrd(ord)}, ${st.ed === "emp" ? "D " + sun.dd + "/" + sun.m + ", year " : sun.dd + " " + D.sheets[3].signs[sun.m - 1] + ", Folvasin "}${fy}\n` + (NAT !== null ? `Natal calendar day: ${fmtOrd(NAT)}\n` : "") + all.map(c => c.text).join("\n");
 }
 
 $("tz").addEventListener("change", e => { st.tz = e.target.value; save(); render(); });
-for (const id of ["dd", "mm", "yy", "era", "time"]) $(id).addEventListener("input", render);
+for (const id of ["dd", "mm", "yy", "era", "time", "bd", "bm", "by", "bera", "bt"]) $(id).addEventListener("input", render);
+$("bclear").addEventListener("click", () => { for (const id of ["bd", "by", "bt"]) $(id).value = ""; $("bm").value = ""; $("bera").value = "CE"; render(); });
 $("now").addEventListener("click", () => { for (const id of ["dd", "yy", "time"]) $(id).value = ""; $("mm").value = ""; $("era").value = "CE"; render(); });
 $("ed-std").addEventListener("click", () => { st.ed = "std"; save(); render(); });
 $("ed-emp").addEventListener("click", () => { st.ed = "emp"; save(); render(); });
