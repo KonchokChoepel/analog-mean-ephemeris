@@ -9,19 +9,21 @@ TITLE='What the proof against Astrology might look like'
 SUB='and its usefulness regardless'
 paras=[
 "Astrology makes a claim about time: that the stage of a cycle bears on the character of what happens within it. That is a claim about the world, and claims about the world can be counted. "
-"What has always been missing is the frame: a fixed measure of every cycle, kept by hand, and a record of life written by someone who does not know which stage they are writing in.",
-"The 36 Calendar Analog Ephemeris is that frame. Eight cycles, singly and in every pair, are counted in whole days, each from a fixed start, each corrected by a printed rule that holds for thousands of years. "
-"Nothing on the sheets is estimated, and nothing is looked up after printing: every day of every cycle follows from one ledger, and anyone can rebuild it with a pencil.",
-"The Empirical Edition makes the frame blind. The calendars are identical, day for day, to the standard edition, but the cycles carry codes, not names. The key is sealed before the first entry and held by someone else. "
-"The keeper writes the day first, in plain facts — events, counts, measures — and copies the 36 cycle dates last. Before any of it begins, a plan is written and signed: what will be counted, against which stages, and what result would count.",
-"The proof against Astrology would look like this. Year after year, by keeper after keeper, the entries fall across the months of every cycle exactly as the days recorded would predict. "
-"The reference days are like any other day. The patterns that surface in the first half of a record fail to return in the second. The keys are opened, and they open onto nothing. "
-"No argument, no ridicule: a stack of honest ledgers, each one null. That is what a disproof is.",
-"The proof for Astrology would look the same, with a different tally. The instrument does not care which way it falls. That indifference is its authority.",
+"Two things have always been missing: a fixed measure of every cycle, kept the same way by everyone, and a record of life written by someone who does not know which stage they are writing in.",
+"The 36 Calendar Analog Ephemeris supplies the first. Eight cycles, singly and in every pair, are counted in whole days from fixed starts, each kept true by a printed rule that holds within a day of the sky across five thousand years. "
+"Nothing is looked up and nothing is adjusted after printing: every day of every cycle follows from one ledger that anyone can rebuild with a pencil.",
+"The Empirical Edition supplies the second. Its calendars match the standard edition day for day, but the cycles carry codes, not names, and the key is sealed before the first entry and held by someone else. "
+"The keeper writes the day first, in plain facts — what happened, how much, how often — and copies the 36 dates last, so no entry is coloured by its stage. "
+"Before anything begins, a plan is signed: what will be counted, against which stages, and what result will count.",
+"The proof against Astrology would look like this. Year after year, keeper after keeper, each kind of event falls across the stages of every cycle in proportion to the days those stages hold: no more in one month than its days allow. "
+"The marked days are like any other day. Whatever seems to surface in the first half of a record fails to return in the second, and the few chance excesses that thirty-six cycles are bound to throw up appear at exactly the rate chance predicts. "
+"The keys are opened, and they open onto nothing. No argument, no ridicule: a stack of honest ledgers, each one null. That is what a disproof is.",
+"The proof for Astrology would look the same, with a different tally: an excess that returns in the second half, in other hands, in the stages the plan named in advance. "
+"The instrument does not care which way it falls. That indifference is its authority.",
 "Its usefulness does not wait on the verdict. The calendars teach the arithmetic of the sky as the ancients practised it: whole days against cycles that are not whole, intercalation, corrections in tiers — Meton’s problem, Khayyam’s, Gregory’s, solved on every sheet. "
-"The journal trains attention: what happened, when, how much, how often. A household that keeps it for a decade owns a dataset of its own life, dated to every cycle there is, and a habit of seeing plainly. "
+"The journal trains attention. A household that keeps it for a decade owns a dataset of its own life, dated to every cycle there is, and a habit of seeing plainly. "
 "The method is open, the pages are free, and the result, whichever way it falls, belongs to whoever does the counting.",
-"The question has been argued for at least two thousand years. Here it can be reconciled with a page and pencil, a few minutes a day for regular record keeping, and some patience."]
+"The question has been argued for two thousand years. It can be settled with a pencil, a page a day, and patience."]
 def draw(c,fs):
     fill(c,GOLD); c.rect(M,H-M-78,W-2*M,78,stroke=0,fill=1); fill(c,(1,1,1))
     ts=19
