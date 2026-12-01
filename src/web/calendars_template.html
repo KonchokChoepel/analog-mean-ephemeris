@@ -53,7 +53,7 @@ button.on{background:var(--gold);color:#fff}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:34px 0 12px}
 h2{font:600 20px/1.2 Inter,sans-serif;margin:0}
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-@media(min-width:1100px){#one{grid-template-columns:repeat(8,minmax(0,1fr))}#two{grid-template-columns:repeat(7,minmax(0,1fr))}}
+@media(min-width:1100px){#one{grid-template-columns:repeat(8,minmax(0,1fr))}#two{grid-template-columns:repeat(7,minmax(0,1fr))}#three{grid-template-columns:repeat(6,minmax(0,1fr))}}
 .box{border:1px solid var(--rule);border-radius:10px;padding:12px 14px 12px;background:var(--bg);display:grid;grid-template-rows:auto 1fr auto;gap:2px}
 .box.m1{background:var(--tint)}
 .box.ny{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
@@ -139,6 +139,9 @@ body.emp .s,body:not(.emp) .e{display:none}
     <div class="grid" id="one"></div>
     <div class="bar"><h2 id="h-two">The twenty-eight pairs</h2><button id="copy">Copy all 36</button></div>
     <div class="grid" id="two"></div>
+    <div class="bar"><h2><span class="s">The invisible planet pack</span><span class="e">The pack, 37 to 66</span></h2><button id="pack">Show</button></div>
+    <p class="note"><span class="s">Optional: Uranus, Neptune and Pluto, calendars 37–66, by the same rules. Each one’s year begins as it enters Cancer, Jupiter’s marker; on the slowest a box is a season, a half-year or a year of the Moon sheet.</span><span class="e">Optional: cycles I, J and K and their pairs, 37–66, by the same rules; on the slowest a box is a season, a half-year or a year of cycle G.</span></p>
+    <div class="grid" id="three"></div>
     <p class="read" id="read"></p>
   </div>
 </main>
@@ -161,7 +164,7 @@ const fl = Math.floor, mod = (a, n) => ((a % n) + n) % n;
 const F = (s, n) => { let t = n * (24 * s.d + s.s); for (const [N, c] of s.tiers) t += c * Math.trunc(n / N); return t; };  /* tiers count outward from year 1, both ways */
 const hrs = (s, y) => s.a0 + F(s, y - 1);                  /* hours from the anchor to the start of own year y */
 const start = (s, y) => s.base + fl(hrs(s, y) / 24);
-for (const s of D.sheets) s.mean = 24 * s.d + s.s + s.tiers.reduce((a, [N, c]) => a + c / N, 0);
+for (const s of D.sheets.concat(D.pack || [])) s.mean = 24 * s.d + s.s + s.tiers.reduce((a, [N, c]) => a + c / N, 0);
 function yearOf(s, u) {
   let y = fl((u - s.base) * 24 / s.mean) + 1;
   while (start(s, y) > u) y--;
@@ -175,8 +178,10 @@ function moonK(o) {                                       /* Moon month count: t
   while (i < 11 && c + m[i] <= o) { c += m[i]; i++; }
   return y * 12 + i;
 }
+/* a slow calendar's box: one Moon month, or on the invisible pack a season (3), a half-year (6) or a Moon year (12) of the Moon sheet */
+const unitOf = (s, ord) => s.slow ? fl(moonK(ord) / (s.bl || 1)) : ord;
 function locate(s, ord) {
-  const u = s.slow ? moonK(ord) : ord, y = yearOf(s, u), box = u - start(s, y) + 1, ms = monthsOf(s, y);
+  const u = unitOf(s, ord), y = yearOf(s, u), box = u - start(s, y) + 1, ms = monthsOf(s, y);
   let m, dd, ic = false;
   if (box === s.d + 1) { m = ms.length; dd = ms[m - 1] + 1; ic = true; }
   else { m = 0; let c = 0; while (c + ms[m] < box) { c += ms[m]; m++; } m++; dd = box - c; }
@@ -193,13 +198,12 @@ function sky(code, box) {
   const g = Math.atan2(a * Math.sin(sep * RAD), a * Math.cos(sep * RAD) + 1) / RAD, dlt = wrap(g - sep);
   const v = rhe(Math.abs(g)), el = v === 0 ? "0" : v >= 180 ? "180" : v + (g > 0 ? "E" : "W");
   const R = SK.rate, d = (p.b === "F" || p.b === "E") ? g / (R.G - R.D) : dlt / (R.G - R[p.b]);
-  return { el, v, side: v === 0 || v >= 180 ? "" : g > 0 ? "E" : "W", moon: code === "DA" ? null : rhe(d) };
+  return { el, v, side: v === 0 || v >= 180 ? "" : g > 0 ? "E" : "W", moon: SK.still.includes(p.b) ? null : rhe(d) };
 }
 function eclipse(box) { const th = 360 * mod((box - 1 + 0.5) / SK.nodes, 1); return Math.min(th, Math.abs(th - 180), 360 - th) <= SK.limit; }
 /* natal returns: the same box (same month and day) in a later year of the same sheet; on Mercury-Sun, in any of its three cycles */
 function moonStart(k) { const y = fl(k / 12), i = k - 12 * y, m = monthsOf(GG, y); let c = start(GG, y); for (let j = 0; j < i; j++) c += m[j]; return c; }
-const unitOf = (s, ord) => s.slow ? moonK(ord) : ord;
-const ordOf = (s, u) => s.slow ? moonStart(u) : u;
+const ordOf = (s, u) => s.slow ? moonStart(u * (s.bl || 1)) : u;
 function natalOf(s, ord) {
   const r = locate(s, ord), ms = monthsOf(s, r.y); let c = 0; for (let j = 0; j < r.m - 1; j++) c += ms[j];
   return { r, mi: s.code === "FD" ? (r.m - 1) % 12 : r.m - 1, pos: r.box - c, ic: r.ic };
@@ -266,7 +270,7 @@ function civilOf(o) {
 
 const $ = id => document.getElementById(id);
 const esc = v => String(v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const GL = {G:"☽", F:"☿", E:"♀", D:"☉", C:"♂", B:"♃", A:"♄", H:"☊"};
+const GL = {G:"☽", F:"☿", E:"♀", D:"☉", C:"♂", B:"♃", A:"♄", H:"☊", I:"♅", J:"♆", K:"♇"};
 const SIGNS = ["Aries","Taurus","Gemini","Cancer","Leo","Virgo","Libra","Scorpio","Sagittarius","Capricorn","Aquarius","Pisces"];
 const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const WD = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
@@ -275,9 +279,9 @@ const yearText = y => y > 0 ? String(y) : (1 - y) + " BCE";
 function fmtOrd(o) { const c = civilOf(o); return `${WD[c.wd]}, ${c.d} ${MON[c.m - 1]} ${yearText(c.y)}${c.greg ? "" : " (Julian)"}`; }
 const monthLen = (y, m) => { const n = civilOrd(m === 12 ? y + 1 : y, m === 12 ? 1 : m + 1, 1) - civilOrd(y, m, 1); return y === 1582 && m === 10 ? 31 : n; };
 
-let st = {tz: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC", ed: "std"};
-try { const s = JSON.parse(localStorage.getItem("ame-today")); if (s && s.tz) st = Object.assign(st, {tz: s.tz, ed: s.ed === "emp" ? "emp" : "std"}); } catch (e) {}
-const save = () => { try { localStorage.setItem("ame-today", JSON.stringify({tz: st.tz, ed: st.ed})); } catch (e) {} };
+let st = {tz: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC", ed: "std", pack: false};
+try { const s = JSON.parse(localStorage.getItem("ame-today")); if (s && s.tz) st = Object.assign(st, {tz: s.tz, ed: s.ed === "emp" ? "emp" : "std", pack: s.pack === true}); } catch (e) {}
+const save = () => { try { localStorage.setItem("ame-today", JSON.stringify({tz: st.tz, ed: st.ed, pack: st.pack})); } catch (e) {} };
 
 let zones = [];
 try { zones = Intl.supportedValuesOf("timeZone"); } catch (e) {}
@@ -293,12 +297,15 @@ function nowIn(tz) {
   return {y: p.year, m: p.month, d: p.day, h: p.hour % 24, min: p.minute};
 }
 const single = s => s.code[0] === s.code[1];
-const PAIR_OF = {F:"FD", E:"ED", C:"DC", B:"DB", A:"DA"};
+const PAIR_OF = {F:"FD", E:"ED", C:"DC", B:"DB", A:"DA", I:"DI", J:"DJ", K:"DK"};
+const ALL = D.sheets.concat(D.pack);
+const OUTER = "IJK";
+const boxName = (s, n) => (st.ed === "emp" ? "G " : "Moon ") + ({1: "month", 3: "season", 6: "half-year", 12: "year"}[s.bl || 1]) + (n === 1 ? "" : "s");
 const SG = ["\u2648","\u2649","\u264A","\u264B","\u264C","\u264D","\u264E","\u264F","\u2650","\u2651","\u2652","\u2653"];
 function mx(s, ord) {                                         /* the pair's new-year marker: its mutual exaltation, as degree-day and sign-month */
   if (s.mid === null || st.ed === "emp") return "";
   const sg = Math.floor(s.mid / 30), day = Math.floor(s.mid % 30) + 1;
-  const one = single(s), tip = st.ed === "emp" ? `the degree that marks this ${one ? "cycle" : "pair"}'s new year` : `${one ? "exaltation" : "mutual exaltation"}, ${SIGNS[sg]}: the degree that marks this ${one ? "calendar" : "pair"}'s new year`;
+  const one = single(s), tip = st.ed === "emp" ? `the degree that marks this ${one ? "cycle" : "pair"}'s new year` : `${one ? (OUTER.includes(s.code[0]) ? "Jupiter's year marker" : "exaltation") : "mutual exaltation"}, ${SIGNS[sg]}: the degree that marks this ${one ? "calendar" : "pair"}'s new year`;
   const a = aspectOf(s, ord), NAMES = {0: "conjunction", 60: "sextile", 90: "square", 120: "trine", 180: "opposition", 240: "trine", 270: "square", 300: "sextile"};
   const asp = a ? `<span class="asp" title="${esc((a.sign === "=" ? "exact " : a.sign === "<" ? "applying " : "separating ") + NAMES[a.A] + (one ? " to the exaltation" : ""))}">${a.sign === "<" ? "&lt;" : a.sign === ">" ? "&gt;" : "="}<span class="gl">${a.g}\uFE0E</span></span>` : "";
   return `<span class="mx" title="${esc(tip)}">${asp}${day}<span class="gl">${SG[sg]}\uFE0E</span></span>`;
@@ -316,7 +323,7 @@ function card(s, ord) {
   if (s.code === "GG" && st.ed !== "emp") { const mp = moonPos(ord); skyLine = `<div class="sky" title="the Sun's calendar degree plus 12\u00B0 a day since New Moon"><b>\u2248 ${Math.floor(mp % 30)}\u00B0 ${SIGNS[Math.floor(mp / 30)]}</b> in the sky</div>`; }
   if (st.ed === "emp") skyLine = `<div class="sky">${s.slow ? "box" : "day"} <b>${r.box}</b> of ${r.len}</div>`;
   else if (pair) {
-    const k = sky(pair, pair === s.code ? r.box : locate(D.sheets.find(x => x.code === pair), ord).box);
+    const k = sky(pair, pair === s.code ? r.box : locate(ALL.find(x => x.code === pair), ord).box);
     const where = k.v === 0 ? "with the Sun" : k.v >= 180 ? "opposite the Sun" : k.side === "E" ? "evening" : "morning";
     skyLine = `<div class="sky"><b>${k.v === 0 || k.v >= 180 ? k.v + "\u00B0" : k.v + "\u00B0 " + k.side}</b> ${where}` +
       (pair === s.code && k.moon !== null ? ` <span class="ms">${st.ed === "emp" ? "G" : "\u263D\uFE0E"} ${k.moon > 0 ? "+" : k.moon < 0 ? "\u2212" : ""}${Math.abs(k.moon)}</span>` : "") + `</div>`;
@@ -324,7 +331,7 @@ function card(s, ord) {
   if (st.ed !== "emp" && s.code === "DH" && eclipse(r.box)) chips.push(`<span class="chip r"><span class="gl r">\u25D0\uFE0E</span>eclipse season</span>`);
   if (r.box === 1) chips.push(`<span class="chip r">new year, hour ${r.hour}</span>`);
   if (r.ic) chips.push(`<span class="chip">intercalary day</span>`);
-  if (s.slow) chips.push(`<span class="chip">${st.ed === "emp" ? "G months" : "Moon months"}</span>`);
+  if (s.slow) chips.push(`<span class="chip">${boxName(s, 2)}</span>`);
   if (s.code === "HH") chips.push(`<span class="chip">counts down</span>`);
   const cls = "box" + (r.box === 1 ? " ny" : r.first ? " m1" : "");
   return {html: `<div class="${cls}"><div class="nm"><span>${glyph(s)}${esc(label(s))}</span><span class="n">${s.no}</span></div>` +
@@ -337,7 +344,7 @@ function natLine(s, ord) {
   if (NAT === null) return "";
   const p = phase(s, NAT, ord), wait = p.next - ord;
   const E = st.ed === "emp", ret = E ? "recurrence" : "return";
-  const when = p.today ? (E ? "recurs today" : "return today") : s.slow ? `next ${ret} ${shortOrd(p.next)} (${E ? "G" : "Moon"} month)` : `next ${ret} ${shortOrd(p.next)}${wait < 400 ? `, in ${wait} day${wait === 1 ? "" : "s"}` : ""}`;
+  const when = p.today ? (E ? "recurs today" : "return today") : s.slow ? `next ${ret} ${shortOrd(p.next)} (${boxName(s, 1)})` : `next ${ret} ${shortOrd(p.next)}${wait < 400 ? `, in ${wait} day${wait === 1 ? "" : "s"}` : ""}`;
   return `<div class="natl${p.today ? " ret" : ""}">${E ? "start" : "natal"} ${p.natal.dd}/${p.natal.m} \u00B7 <b>${p.deg}\u00B0</b> \u00B7 ${esc(when)}</div>`;
 }
 function natText(s, ord) { if (NAT === null) return ""; const p = phase(s, NAT, ord); return st.ed === "emp" ? ` | start ${p.natal.dd}/${p.natal.m}, ${p.deg}\u00B0, next recurrence ${shortOrd(p.next)}` : ` | natal ${p.natal.dd}/${p.natal.m}, ${p.deg}\u00B0, next return ${shortOrd(p.next)}`; }
@@ -366,7 +373,7 @@ function render() {
   $("now").classList.toggle("on", live);
   $("ed-std").classList.toggle("on", st.ed === "std"); $("ed-emp").classList.toggle("on", st.ed === "emp");
   document.body.classList.toggle("emp", st.ed === "emp");
-  const stop = msg => { $("mode").innerHTML = `<span class="err">${esc(msg)}</span>`; for (const id of ["what", "big", "yr", "turn", "one", "two"]) $(id).textContent = ""; $("dial").style.width = "0"; lastText = ""; };
+  const stop = msg => { $("mode").innerHTML = `<span class="err">${esc(msg)}</span>`; for (const id of ["what", "big", "yr", "turn", "one", "two", "three"]) $(id).textContent = ""; $("dial").style.width = "0"; lastText = ""; };
   if (p && p.err) return stop(p.err);
   const t = live ? nowIn(st.tz) : p;
   const civ = civilOrd(t.y, t.m, t.d), ord = civ + (t.h >= 18 ? 1 : 0), calHour = (t.h + 6) % 24 + 1;
@@ -386,10 +393,14 @@ function render() {
   const all = D.sheets.map(s => card(s, ord));
   $("one").innerHTML = all.slice(0, 8).map(c => c.html).join("");
   $("two").innerHTML = all.slice(8).map(c => c.html).join("");
+  const extra = st.pack ? D.pack.map(s => card(s, ord)) : [];
+  $("three").innerHTML = extra.map(c => c.html).join("");
+  $("pack").textContent = st.pack ? "Hide" : "Show"; $("pack").classList.toggle("on", st.pack);
+  $("copy").textContent = st.pack ? "Copy all 66" : "Copy all 36";
   $("h-one").textContent = st.ed === "emp" ? "The eight cycles, A to H" : "The eight cycles";
   $("read").textContent = st.ed === "emp" ? "Read a pair as its faster cycle’s day in the slower cycle’s month: G–C 18/4 is the 18th day of G in the 4th month of C." :
     "Read a pair as the faster body’s day in the slower body’s month: Moon–Mars 18/4 is the Moon on the 18th of the 4th of Mars.";
-  lastText = `${fmtOrd(ord)}, ${st.ed === "emp" ? "D " + sun.dd + "/" + sun.m + ", year " : sun.dd + " " + D.sheets[3].signs[sun.m - 1] + ", Folvasin "}${fy}\n` + (NAT !== null ? `${st.ed === "emp" ? "Commencement day" : "Natal calendar day"}: ${fmtOrd(NAT)}\n` : "") + all.map(c => c.text).join("\n");
+  lastText = `${fmtOrd(ord)}, ${st.ed === "emp" ? "D " + sun.dd + "/" + sun.m + ", year " : sun.dd + " " + D.sheets[3].signs[sun.m - 1] + ", Folvasin "}${fy}\n` + (NAT !== null ? `${st.ed === "emp" ? "Commencement day" : "Natal calendar day"}: ${fmtOrd(NAT)}\n` : "") + all.concat(extra).map(c => c.text).join("\n");
 }
 
 $("tz").addEventListener("change", e => { st.tz = e.target.value; save(); render(); });
@@ -406,10 +417,11 @@ for (const b of document.querySelectorAll("[data-m]")) b.addEventListener("click
 applyMode();
 $("ed-std").addEventListener("click", () => { st.ed = "std"; save(); render(); });
 $("ed-emp").addEventListener("click", () => { st.ed = "emp"; save(); render(); });
+$("pack").addEventListener("click", () => { st.pack = !st.pack; save(); render(); });
 $("copy").addEventListener("click", async () => {
   try { await navigator.clipboard.writeText(lastText); $("copy").textContent = "Copied"; }
   catch (e) { $("copy").textContent = "Copy not allowed here"; }
-  setTimeout(() => { $("copy").textContent = "Copy all 36"; }, 1800);
+  setTimeout(() => { $("copy").textContent = st.pack ? "Copy all 66" : "Copy all 36"; }, 1800);
 });
 render();
 setInterval(() => { if (!picked()) render(); }, 20000);

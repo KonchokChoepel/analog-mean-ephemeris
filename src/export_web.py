@@ -46,22 +46,23 @@ def main(out):
     sheets = []
     for s in E.all_sheets():
         st = s['start']
-        base = (st['k'] - MOON_K0) if s['slow'] else st['date'].toordinal()
+        bl = s['boxl'] or 1                                     # New Moons per box (the invisible pack: 1, 3, 6 or 12)
+        base = (st['k'] - MOON_K0 // bl) if s['slow'] else st['date'].toordinal()
         segs = segments(s)
         y_ep = Lg.Ledger(s).year_of(dt.date(2025, 12, 8))
         held = [m for y, m in segs if y <= y_ep][-1]
         assert held == list(s['months']), (s['code'], 'printed months must hold at the epoch')
-        sheets.append(dict(no=s['no'], code=s['code'], title=s['title'], slow=s['slow'],
+        sheets.append(dict(no=s['no'], code=s['code'], title=s['title'], slow=s['slow'], bl=s['boxl'],
                            mid=(E.midpoint(s['code']) if s['code'][0] != s['code'][1] else float(E.EXALT[s['code'][0]])),
                            base=base, a0=st['hour'] - 1, d=s['des']['d'], s=s['des']['s'],
                            tiers=[[int(N), int(c)] for N, c in s['des']['tiers']], segs=segs,
                            signs=([str(n[0] if isinstance(n, (list, tuple)) else n).split(' · ')[-1]
                                    for n in E.month_names(s['code'])] if s['code'][0] == s['code'][1] else None)))
     # the sky figures printed on the sheets (mean orbits): distance from the Sun, the Moon figure, eclipse seasons
-    sky = dict(rate={b: E.rate(b) for b in 'GFEDCBA'}, radius=E.RADIUS, limit=E.ECLIPSE_LIMIT,
+    sky = dict(rate={b: E.rate(b) for b in E.MEAN if b != 'H'}, radius=E.RADIUS, limit=E.ECLIPSE_LIMIT, still=list(E.NO_MOONSHIFT),
                pairs={E.SUNPAIR[b]: dict(b=b, P=float(sh['period']) / sh['cycles'], ahead=E.SUNPAIR[b] in ('FD', 'ED'))
                       for b in E.SUNPAIR for sh in E.all_sheets() if sh['code'] == E.SUNPAIR[b]},
-               nodes=float([x for x in E.all_sheets() if x['code'] == 'DH'][0]['period']))
+               nodes=float(E.sheet('DH')['period']))
     json.dump(dict(folv=6911, lo=LO, hi=HI, sky=sky, sheets=sheets), open(out, 'w'), separators=(',', ':'))
 
 
