@@ -60,6 +60,7 @@ h2{font:600 20px/1.2 Inter,sans-serif;margin:0}
 .box.m1 .dt{font-weight:500}.box.ny .dt{color:var(--red);font-weight:500}
 .sub{font-size:13px;color:var(--quiet);min-height:1.5em}
 .foot{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.asp{margin-right:6px;color:var(--goldInk);opacity:1}.asp .gl{margin:0 0 0 1px;color:inherit}
 .mx{font-size:11.5px;color:var(--quiet);opacity:.7;white-space:nowrap;font-variant-numeric:tabular-nums}.mx .gl{margin:0 0 0 2px;color:inherit}
 .sky{font-size:13px;margin:2px 0 1px}.sky b{font-weight:600;color:var(--goldInk)}.sky .ms{white-space:nowrap;margin-left:4px;color:var(--ink)}
 .chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
@@ -107,14 +108,14 @@ body.emp .s,body:not(.emp) .e{display:none}
       <div><label>&nbsp;</label><button id="now" class="on">Now</button></div>
     </div>
     <div class="set nat">
-      <p class="natnote">Enter your birth to see, on every card, your natal date, how far round its cycle today stands, and when it next returns.</p>
-      <fieldset class="when"><legend>Your birth</legend>
-        <input id="bd" type="number" min="1" max="31" inputmode="numeric" placeholder="Day" aria-label="Birth day">
-        <select id="bm" aria-label="Birth month"></select>
-        <input id="by" type="number" min="1" max="5001" inputmode="numeric" placeholder="Year" aria-label="Birth year">
-        <select id="bera" aria-label="Birth era"><option>CE</option><option>BCE</option></select>
+      <p class="natnote"><span class="s">Enter your birth to see, on every card, your natal date, how far round its cycle today stands, and when it next returns.</span><span class="e">Enter a date of commencement to see, on every card, its start date, how far round its cycle today stands, and when it next recurs.</span></p>
+      <fieldset class="when"><legend><span class="s">Your birth</span><span class="e">Date of commencement</span></legend>
+        <input id="bd" type="number" min="1" max="31" inputmode="numeric" placeholder="Day" aria-label="Day">
+        <select id="bm" aria-label="Month"></select>
+        <input id="by" type="number" min="1" max="5001" inputmode="numeric" placeholder="Year" aria-label="Year">
+        <select id="bera" aria-label="Era"><option>CE</option><option>BCE</option></select>
       </fieldset>
-      <div><label for="bt">Born at</label><input id="bt" type="time"></div>
+      <div><label for="bt"><span class="s">Born at</span><span class="e">At</span></label><input id="bt" type="time"></div>
       <div><label>&nbsp;</label><button id="bclear">Clear</button></div>
     </div>
     <p class="note" id="mode"></p>
@@ -134,7 +135,7 @@ body.emp .s,body:not(.emp) .e{display:none}
 
 <footer class="band">
   <div class="wrap">
-    <p>Dates are written day/month, as on the sheets read across. Every date here comes from the same arithmetic as the printed calendars: each calendar's whole-day years, its rotating new-year hour, its intercalary day and its correction tiers, from 5000 BCE to 3000 CE. <span class="s">A planet’s</span><span class="e">A cycle’s</span> months follow the calendars’ month-length rule, sized from its orbit in each era, so a date in antiquity falls in that era’s months while today’s printed sheets keep theirs. Civil leap years are handled for you; dates before 15 October 1582 are read in the Julian calendar, as historians write them. A tinted box is the first day of a month; a red box is a new year. <span class="s">In the corner of each card stands the degree that marks its new year: a planet’s exaltation, or a pair’s mutual exaltation, the midpoint of their two, written as degree-day and sign-month.</span> <span class="s">Under the date, the planets and their Sun pairs show the distance from the Sun as seen from Earth, east in the evening sky, west in the morning; the ☽ figure is the days to move the Moon’s meeting with that planet from the 1st of its Moon month; ◐ marks an eclipse season on Sun–Nodes. These are the figures printed on the sheets, from the mean orbits.</span><span class="e">Under the date, each card counts its place in the year: the day (on the slow calendars, the box) since that cycle’s new year, out of the year’s length.</span> <span class="s">On the slow calendars one box is one Moon month, so their day number counts Moon months.</span><span class="e">On the slow calendars one box is one month of cycle G, so their day number counts those months.</span> With your birth entered, each card adds your natal date on that calendar, how far round its cycle today stands (0° is a return, 180° the halfway point), and the date of its next return; on the slow calendars a return is given by its Moon month. Your settings stay in this browser only.</p>
+    <p>Dates are written day/month, as on the sheets read across. Every date here comes from the same arithmetic as the printed calendars: each calendar's whole-day years, its rotating new-year hour, its intercalary day and its correction tiers, from 5000 BCE to 3000 CE. <span class="s">A planet’s</span><span class="e">A cycle’s</span> months follow the calendars’ month-length rule, sized from its orbit in each era, so a date in antiquity falls in that era’s months while today’s printed sheets keep theirs. Civil leap years are handled for you; dates before 15 October 1582 are read in the Julian calendar, as historians write them. A tinted box is the first day of a month; a red box is a new year. <span class="s">In the corner of each card stands the degree that marks its new year: a planet’s exaltation, or a pair’s mutual exaltation, the midpoint of their two, written as degree-day and sign-month. Beside it, within 15°, the traditional aspect in force: between the two bodies on a pair, or from a planet to its exaltation on its own card; &lt; before it perfects, &gt; after, = on the day itself.</span> <span class="s">Under the Moon’s date stands where to look for her: the Sun’s calendar degree plus 12° for each day since New Moon, usually within 5° of the real Moon, closer still once her phase is checked by eye. Under the planets’ dates, the planets and their Sun pairs show the distance from the Sun as seen from Earth, east in the evening sky, west in the morning; the ☽ figure is the days to move the Moon’s meeting with that planet from the 1st of its Moon month; ◐ marks an eclipse season on Sun–Nodes. These are the figures printed on the sheets, from the mean orbits.</span><span class="e">Under the date, each card counts its place in the year: the day (on the slow calendars, the box) since that cycle’s new year, out of the year’s length.</span> <span class="s">On the slow calendars one box is one Moon month, so their day number counts Moon months.</span><span class="e">On the slow calendars one box is one month of cycle G, so their day number counts those months.</span> <span class="s">With your birth entered, each card adds your natal date on that calendar, how far round its cycle today stands (0° is a return, 180° the halfway point), and the date of its next return; on the slow calendars a return is given by its Moon month.</span><span class="e">With a date of commencement entered, each card adds its start date on that calendar, how far round its cycle today stands (0° is a recurrence, 180° the halfway point), and the date it next recurs; on the slow calendars a recurrence is given by its G month.</span> Your settings stay in this browser only.</p>
     <p>The 36 Calendar Analog Ephemeris · Aidan John Walsh · CC BY-SA 4.0 · <a href="https://github.com/KonchokChoepel/analog-mean-ephemeris">github.com/KonchokChoepel</a></p>
   </div>
 </footer>
@@ -205,6 +206,31 @@ function phase(s, natOrd, ord) {
   const prev = Math.max(...us.filter(x => x <= u)), next = Math.min(...us.filter(x => x > u));
   return { natal: n.r, deg: Math.round(360 * (u - prev) / (next - prev)) % 360, today: u === prev, next: ordOf(s, next), prev: ordOf(s, prev) };
 }
+/* traditional aspects, within 15 degrees: pairs by the angle between the two bodies (1st of month 1 together, 30 degrees a house,
+   a Moon pair's month one whole cycle); a planet's own calendar by its degree from its exaltation; '=' when it perfects that day */
+const SIGNS0 = ["Aries","Taurus","Gemini","Cancer","Leo","Virgo","Libra","Scorpio","Sagittarius","Capricorn","Aquarius","Pisces"];
+const ASPECTS = [[0, "\u260C"], [60, "\u26B9"], [90, "\u25A1"], [120, "\u25B3"], [180, "\u260D"], [240, "\u25B3"], [270, "\u25A1"], [300, "\u26B9"], [360, "\u260C"]];
+function moonPos(ord) {                                  /* the Sun's calendar degree plus 12.19 degrees for each day since New Moon */
+  const S = D.sheets[3], r = locate(S, ord), len = monthsOf(S, r.y)[r.m - 1];
+  const sun = SIGNS0.indexOf(S.signs[r.m - 1]) * 30 + 30 * ((r.ic ? len : r.dd) - 0.5) / len;
+  return mod(sun + 12.19 * (locate(D.sheets[0], ord).dd - 1), 360);
+}
+function aspectOf(s, ord) {
+  const r = locate(s, ord), ms = monthsOf(s, r.y), len = ms[r.m - 1], one = s.code[0] === s.code[1];
+  let t, step;
+  if (one) {
+    if (s.code === "GG") { t = mod(moonPos(ord) - s.mid, 360); step = 12.19; }
+    else {
+    const deg = 30 * ((r.ic ? len : r.dd) - 0.5) / len, pos = SIGNS0.indexOf(s.signs[r.m - 1]) * 30 + deg;
+    t = mod(s.code === "HH" ? s.mid - pos : pos - s.mid, 360); step = 30 / len;
+    }
+  } else if (s.code[0] === "G") { t = 360 * ((r.ic ? len : r.dd) - 0.5) / len; step = 360 / len; }
+  else { const h = (r.m - 1) % 12; t = h * 30 + 30 * ((r.ic ? len : r.dd) - 0.5) / len; step = 30 / len; }
+  let best = null;
+  for (const [A, g] of ASPECTS) { const d = t - A; if (Math.abs(d) <= 15 && (!best || Math.abs(d) < Math.abs(best.d))) best = { d, A, g }; }
+  if (!best) return null;
+  return { t, A: best.A % 360, g: best.g, sign: Math.abs(best.d) <= step / 2 + 1e-9 ? "=" : best.d < 0 ? "<" : ">" };
+}
 /* civil dates: Julian before 15 October 1582, Gregorian from then on; ordinal 1 = 1 January 1 (Gregorian) */
 const GREG = 2299161;
 function jdn(y, m, d, greg) {
@@ -254,11 +280,13 @@ function nowIn(tz) {
 const single = s => s.code[0] === s.code[1];
 const PAIR_OF = {F:"FD", E:"ED", C:"DC", B:"DB", A:"DA"};
 const SG = ["\u2648","\u2649","\u264A","\u264B","\u264C","\u264D","\u264E","\u264F","\u2650","\u2651","\u2652","\u2653"];
-function mx(s) {                                         /* the pair's new-year marker: its mutual exaltation, as degree-day and sign-month */
+function mx(s, ord) {                                         /* the pair's new-year marker: its mutual exaltation, as degree-day and sign-month */
   if (s.mid === null || st.ed === "emp") return "";
   const sg = Math.floor(s.mid / 30), day = Math.floor(s.mid % 30) + 1;
   const one = single(s), tip = st.ed === "emp" ? `the degree that marks this ${one ? "cycle" : "pair"}'s new year` : `${one ? "exaltation" : "mutual exaltation"}, ${SIGNS[sg]}: the degree that marks this ${one ? "calendar" : "pair"}'s new year`;
-  return `<span class="mx" title="${esc(tip)}">${day}${st.ed === "emp" ? " " + "abcdefghijkl"[sg] : `<span class="gl">${SG[sg]}\uFE0E</span>`}</span>`;
+  const a = aspectOf(s, ord), NAMES = {0: "conjunction", 60: "sextile", 90: "square", 120: "trine", 180: "opposition", 240: "trine", 270: "square", 300: "sextile"};
+  const asp = a ? `<span class="asp" title="${esc((a.sign === "=" ? "exact " : a.sign === "<" ? "applying " : "separating ") + NAMES[a.A] + (one ? " to the exaltation" : ""))}">${a.sign === "<" ? "&lt;" : a.sign === ">" ? "&gt;" : "="}<span class="gl">${a.g}\uFE0E</span></span>` : "";
+  return `<span class="mx" title="${esc(tip)}">${asp}${day}<span class="gl">${SG[sg]}\uFE0E</span></span>`;
 }
 const label = s => st.ed === "emp" ? (single(s) ? s.code[0] : s.code[0] + "–" + s.code[1]) : s.title.replace(" – ", "–");
 const glyph = s => st.ed === "emp" ? "" : `<span class="gl" aria-hidden="true">${(single(s) ? GL[s.code[0]] : GL[s.code[0]] + GL[s.code[1]]).replace(/(.)/gu, "$1︎")}</span>`;
@@ -270,6 +298,7 @@ function card(s, ord) {
   const chips = [];
   let skyLine = "";
   const pair = single(s) ? PAIR_OF[s.code[0]] : (SK.pairs[s.code] ? s.code : null);
+  if (s.code === "GG" && st.ed !== "emp") { const mp = moonPos(ord); skyLine = `<div class="sky" title="the Sun's calendar degree plus 12\u00B0 a day since New Moon"><b>\u2248 ${Math.floor(mp % 30)}\u00B0 ${SIGNS[Math.floor(mp / 30)]}</b> in the sky</div>`; }
   if (st.ed === "emp") skyLine = `<div class="sky">${s.slow ? "box" : "day"} <b>${r.box}</b> of ${r.len}</div>`;
   else if (pair) {
     const k = sky(pair, pair === s.code ? r.box : locate(D.sheets.find(x => x.code === pair), ord).box);
@@ -284,7 +313,7 @@ function card(s, ord) {
   if (s.code === "HH") chips.push(`<span class="chip">counts down</span>`);
   const cls = "box" + (r.box === 1 ? " ny" : r.first ? " m1" : "");
   return {html: `<div class="${cls}"><div class="nm"><span>${glyph(s)}${esc(label(s))}</span><span class="n">${s.no}</span></div>` +
-    `<div class="dt">${r.dd}/${r.m}</div><div>${skyLine}<div class="foot"><span class="sub">${esc(sub)}</span>${mx(s)}</div>${natLine(s, ord)}<div class="chips">${chips.join("")}</div></div></div>`,
+    `<div class="dt">${r.dd}/${r.m}</div><div>${skyLine}<div class="foot"><span class="sub">${esc(sub)}</span>${mx(s, ord)}</div>${natLine(s, ord)}<div class="chips">${chips.join("")}</div></div></div>`,
     text: `${s.no}. ${label(s)} ${r.dd}/${r.m}${r.ic ? " (intercalary)" : ""}` + natText(s, ord)};
 }
 let NAT = null;                                          /* the calendar day of birth, as an ordinal */
@@ -292,10 +321,11 @@ const shortOrd = o => { const c = civilOf(o); return `${c.d} ${MON[c.m - 1]} ${y
 function natLine(s, ord) {
   if (NAT === null) return "";
   const p = phase(s, NAT, ord), wait = p.next - ord;
-  const when = p.today ? "return today" : s.slow ? `next return ${shortOrd(p.next)} (Moon month)` : `next return ${shortOrd(p.next)}${wait < 400 ? `, in ${wait} day${wait === 1 ? "" : "s"}` : ""}`;
-  return `<div class="natl${p.today ? " ret" : ""}">natal ${p.natal.dd}/${p.natal.m} \u00B7 <b>${p.deg}\u00B0</b> \u00B7 ${esc(st.ed === "emp" ? when.replace("Moon month", "G month") : when)}</div>`;
+  const E = st.ed === "emp", ret = E ? "recurrence" : "return";
+  const when = p.today ? (E ? "recurs today" : "return today") : s.slow ? `next ${ret} ${shortOrd(p.next)} (${E ? "G" : "Moon"} month)` : `next ${ret} ${shortOrd(p.next)}${wait < 400 ? `, in ${wait} day${wait === 1 ? "" : "s"}` : ""}`;
+  return `<div class="natl${p.today ? " ret" : ""}">${E ? "start" : "natal"} ${p.natal.dd}/${p.natal.m} \u00B7 <b>${p.deg}\u00B0</b> \u00B7 ${esc(when)}</div>`;
 }
-function natText(s, ord) { if (NAT === null) return ""; const p = phase(s, NAT, ord); return ` | natal ${p.natal.dd}/${p.natal.m}, ${p.deg}\u00B0, next return ${shortOrd(p.next)}`; }
+function natText(s, ord) { if (NAT === null) return ""; const p = phase(s, NAT, ord); return st.ed === "emp" ? ` | start ${p.natal.dd}/${p.natal.m}, ${p.deg}\u00B0, next recurrence ${shortOrd(p.next)}` : ` | natal ${p.natal.dd}/${p.natal.m}, ${p.deg}\u00B0, next return ${shortOrd(p.next)}`; }
 const span = mins => { const H = Math.floor(mins / 60), M = mins % 60; return (H ? H + " h " : "") + M + " m"; };
 
 function picked(ids = ["dd", "mm", "yy", "era", "time"]) {
@@ -335,15 +365,16 @@ function render() {
   $("turn").innerHTML = !live ? (t.h >= 18 ? "After 18:00, so the next day’s date applies." : "Before 18:00, so this day’s date applies.")
     : t.h >= 18 && past < 360 ? `The day turned at 18:00, <b>${span(past)}</b> ago.` : `The next day begins at 18:00, in <b>${span(left)}</b>.`;
   $("dial").style.width = (100 * past / 1440).toFixed(1) + "%";
-  const bnote = b && b.err ? " Birth: " + b.err : NAT !== null ? ` Natal calendar day: ${fmtOrd(NAT)}${b.timed ? "" : " (no birth time given, so midday is assumed)"}.` : "";
-  $("mode").textContent = (live ? "Showing now. Enter another date to look up a birth, a journal entry or an event in history." : ($("time").value ? "Showing the date you entered." : "No time given, so midday is assumed; a birth or event after 18:00 belongs to the next calendar day.") + " Press Now to return to the live day.") + bnote;
+  const E = st.ed === "emp";
+  const bnote = b && b.err ? (E ? " Commencement: " : " Birth: ") + b.err : NAT !== null ? ` ${E ? "Commencement day" : "Natal calendar day"}: ${fmtOrd(NAT)}${b.timed ? "" : ` (no ${E ? "" : "birth "}time given, so midday is assumed)`}.` : "";
+  $("mode").textContent = (live ? (E ? "Showing now. Enter another date to look up a journal entry or any event in history." : "Showing now. Enter another date to look up a birth, a journal entry or an event in history.") : ($("time").value ? "Showing the date you entered." : `No time given, so midday is assumed; ${E ? "an" : "a birth or"} event after 18:00 belongs to the next calendar day.`) + " Press Now to return to the live day.") + bnote;
   const all = D.sheets.map(s => card(s, ord));
   $("one").innerHTML = all.slice(0, 8).map(c => c.html).join("");
   $("two").innerHTML = all.slice(8).map(c => c.html).join("");
   $("h-one").textContent = st.ed === "emp" ? "The eight cycles, A to H" : "The eight cycles";
   $("read").textContent = st.ed === "emp" ? "Read a pair as its faster cycle’s day in the slower cycle’s month: G–C 18/4 is the 18th day of G in the 4th month of C." :
     "Read a pair as the faster body’s day in the slower body’s month: Moon–Mars 18/4 is the Moon on the 18th of the 4th of Mars.";
-  lastText = `${fmtOrd(ord)}, ${st.ed === "emp" ? "D " + sun.dd + "/" + sun.m + ", year " : sun.dd + " " + D.sheets[3].signs[sun.m - 1] + ", Folvasin "}${fy}\n` + (NAT !== null ? `Natal calendar day: ${fmtOrd(NAT)}\n` : "") + all.map(c => c.text).join("\n");
+  lastText = `${fmtOrd(ord)}, ${st.ed === "emp" ? "D " + sun.dd + "/" + sun.m + ", year " : sun.dd + " " + D.sheets[3].signs[sun.m - 1] + ", Folvasin "}${fy}\n` + (NAT !== null ? `${st.ed === "emp" ? "Commencement day" : "Natal calendar day"}: ${fmtOrd(NAT)}\n` : "") + all.map(c => c.text).join("\n");
 }
 
 $("tz").addEventListener("change", e => { st.tz = e.target.value; save(); render(); });
