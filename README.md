@@ -31,6 +31,8 @@ Thirty-six calendars: the Moon, Mercury, Venus, the Sun, Mars, Jupiter, Saturn a
 
 The digital files are free, always. Printed sets are available.
 
+**Companion instrument:** [Heliomeridial: Calendar Compass Clock](https://github.com/KonchokChoepel/heliomeridial) puts these degrees into the sky over your head: the Ascendant, MC, time and declination, in card and a skewer.
+
 ## How it works, in brief
 
 - **One epoch:** the Saturn–Neptune conjunction of 8 Dec 2025, in Folvasin Year 6912. Year 0 is the March equinox of 4888 BCE.
