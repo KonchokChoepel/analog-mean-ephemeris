@@ -3,6 +3,8 @@ import datetime as dt, math
 from reportlab.lib.pagesizes import A3, landscape
 import engine2 as E, ledger as Lg
 from a3_draw import *
+from reportlab.lib import colors as _rc
+colors_grey=_rc.Color(0.75,0.75,0.75)
 W,H=landscape(A3); M=30
 PRINT_DATE=dt.date(2026,11,14)
 DF_FIRST=(2026,11); DF_MONTHS=24
@@ -223,18 +225,66 @@ def emp_check(s,L):
     elif len(E.bodies(s['code']))==2: t+='<br/><b>Month lengths</b> are equal and never change.'
     return t+'<br/>▲ marks a correction year. The method pages rebuild any year.'
 
+ASPECT={0:'☌',90:'□',180:'☍',270:'□'}
+VIS_NAME={'D':'Sun','F':'Mercury','E':'Venus','C':'Mars','B':'Jupiter','A':'Saturn','H':'Nodes'}
+VIS_GL={'D':'☉','F':'☿','E':'♀','C':'♂','B':'♃','A':'♄','H':'☊'}
+def meetings_block(c,s,x,ytop,w,h):
+    """the invisible pack's backs: every meeting with the visible bodies, read off the printed sheets"""
+    import meetings as MT
+    from reportlab.platypus import Paragraph, Table, TableStyle
+    from reportlab.lib.styles import ParagraphStyle
+    b=s['code'][0]; t=MT.table(b); nm=s['title'] if not E.EMP else b
+    f1,f2=MT.FAST_WINDOW; s1,s2=MT.SLOW_WINDOW
+    def ent(d,a,full):
+        dd=f"{d.day} {MON[d.month-1]} {d.year if full else str(d.year)[2:]}"
+        return f"{dd} {a}" if E.EMP else f"{dd} {ASPECT[a]}"
+    if E.EMP:
+        head=(f'<b>Meetings.</b> The box in which the difference between this sheet’s degree and the other sheet’s, read by the rule (day − 1) ÷ days in the month × 30 '
+              f'(HH counting down: day ÷ days × 30), reaches 0, 90, 180 or 270, counted from this cycle. Nothing here that the two sheets do not show.')
+        moon=''
+    else:
+        head=(f'<b>Meetings.</b> The day {nm} and each visible body stand 0° (☌), 90° (□) or 180° (☍) apart, reading both sheets by the one rule: '
+              f'(day − 1) ÷ days in the month × 30 (the Nodes count down: day ÷ days × 30). The table only saves the subtraction. '
+              f'Counted around the Sun, as on the sheets; the Heliomeridial Bridge gives both places from Earth.')
+        moon=(f'<b>The Moon</b> meets {nm} once a month: on the day her place, the Sun’s degree + 12° a day since New Moon (Moon–Sun), reaches its degree; '
+              'to about 1°, the Moon tables of the Heliomeridial Chart.')
+    def lab(v): return v if E.EMP else f'{VIS_GL[v]} {VIS_NAME[v]}'
+    def build(fs):
+        st=ParagraphStyle('m',fontName='DejaVuSans',fontSize=fs,leading=fs*1.28)
+        sh=ParagraphStyle('h',fontName='DejaVuSans-Bold',fontSize=fs,leading=fs*1.28)
+        rows=[[Paragraph(f'{MON[f1.month-1]} {f1.year} to {MON[(f2.month-2)%12]} {f2.year if f2.month>1 else f2.year-1}',sh),Paragraph('',st)]]
+        for v in MT.FAST: rows.append([Paragraph(lab(v),st),Paragraph(' · '.join(ent(d,a,False) for d,a in t[v]) or '—',st)])
+        rows.append([Paragraph(f'{s1.year} to {s2.year-1}',sh),Paragraph('',st)])
+        for v in ('B','A','H'): rows.append([Paragraph(lab(v),st),Paragraph(' · '.join(ent(d,a,True) for d,a in t[v]) or '—',st)])
+        tb=Table(rows,colWidths=[fs*6.2,w-fs*6.2]); tb.setStyle(TableStyle([('SPAN',(0,0),(1,0)),('SPAN',(0,5),(1,5)),('VALIGN',(0,0),(-1,-1),'TOP'),('TOPPADDING',(0,0),(-1,-1),1.2),('BOTTOMPADDING',(0,0),(-1,-1),1.6),
+            ('LEFTPADDING',(0,0),(-1,-1),2),('LINEBELOW',(0,1),(-1,-2),0.25,colors_grey)]))
+        p1=Paragraph(head,st); p2=Paragraph(moon,st) if moon else None
+        hh=p1.wrap(w,2000)[1]+(p2.wrap(w,2000)[1]+3 if p2 else 0)+tb.wrap(w,5000)[1]+8
+        return p1,p2,tb,hh
+    fs=9.6
+    while fs>5.6 and build(fs)[3]>h: fs-=0.2
+    p1,p2,tb,hh=build(fs); y=ytop
+    _,ph=p1.wrap(w,2000); p1.drawOn(c,x,y-ph); y-=ph+4
+    _,th=tb.wrap(w,5000); tb.drawOn(c,x,y-th); y-=th+4
+    if p2: _,ph=p2.wrap(w,2000); p2.drawOn(c,x,y-ph); y-=ph
+    return ytop-y
+
 def back(c,s):
     L=Lg.Ledger(s)
-    band(c,M,H-M,W-2*M,46,f"DATE FINDER & TABLES  ·  {(s['glyphs']+' ' if s['glyphs'] else '')}{s['title'].upper()}",f"Calendar {s['no']} {E.OF} · reverse of the day-boxes sheet · look up, do not count",None,None,s['code'],tsize=21)
+    band(c,M,H-M,W-2*M,46,f"{'MEETINGS' if E.PACK else 'DATE FINDER'} & TABLES  ·  {(s['glyphs']+' ' if s['glyphs'] else '')}{s['title'].upper()}",f"Calendar {s['no']} {E.OF} · reverse of the day-boxes sheet · look up, do not count",None,None,s['code'],tsize=21)
     top=H-M-56; bot=M+26; gut=16
     LW=(W-2*M-gut)*0.64; RW=W-2*M-gut-LW; RX=M+LW+gut
     # left: Date Finder, then the Lifetime blocks
     y=top
-    h=section(c,M,y,LW,'DATE FINDER · today’s date → month · '+('box' if s['slow'] else 'day')+f' · {window()}'); y-=h+1
-    leg=('Find the date, read the cell: month · '+('box' if s['slow'] else 'day')+'. A new date begins at 18:00. Gold = first of a month · red = first of a year · bands = alternate own years · + = intercalary day.')
-    if s['code']=='HH': leg+=' Days count down, as on the front.'
-    c.setFont('DejaVuSans',7.2); c.drawString(M,y-8.5,leg); y-=13
-    y-=date_finder(c,s,L,M,y,LW,rh=11.3)+10
+    if E.PACK:
+        h=section(c,M,y,LW,'MEETINGS WITH THE VISIBLE '+('CYCLES' if E.EMP else 'PLANETS')+' · read off the sheets'); y-=h+5
+        y-=meetings_block(c,s,M,y,LW,31*11.3+22-h)+10
+    else:
+        h=section(c,M,y,LW,'DATE FINDER · today’s date → month · '+('box' if s['slow'] else 'day')+f' · {window()}'); y-=h+1
+        leg=('Find the date, read the cell: month · '+('box' if s['slow'] else 'day')+'. A new date begins at 18:00. Gold = first of a month · red = first of a year · bands = alternate own years · + = intercalary day.')
+        if s['code']=='HH': leg+=' Days count down, as on the front.'
+        c.setFont('DejaVuSans',7.2); c.drawString(M,y-8.5,leg); y-=13
+        y-=date_finder(c,s,L,M,y,LW,rh=11.3)+10
     lifetime_blocks(c,s,L,M,y,LW,bot)
     # right: month starts, raw cycle and tiers, how to read the Lifetime Table, sky check
     y=top
@@ -259,5 +309,6 @@ def back(c,s):
     ps[3].drawOn(c,RX,y-hs[3])
     c.setFont('DejaVuSans',6.4)
     if E.EMP: c.drawString(M,M+10,f'Dates checked to {PRINT_DATE.day} {MON[PRINT_DATE.month-1]} {PRINT_DATE.year}. A day begins at 18:00 by your own clock, everywhere. Year 1 of every cycle was fixed once from published tables; every later date follows from the printed rules alone.')
+    elif E.PACK: c.drawString(M,M+10,f'Dates checked to {PRINT_DATE.day} {MON[PRINT_DATE.month-1]} {PRINT_DATE.year}. A day begins at 18:00 by your own clock, everywhere. Orbits: Meeus (Uranus, Neptune), Pluto fitted to the Swiss Ephemeris, the centaurs JPL’s of 2026; periods are tropical.')
     else: c.drawString(M,M+10,f'Dates checked to {PRINT_DATE.day} {MON[PRINT_DATE.month-1]} {PRINT_DATE.year}. A day begins at 18:00 by your own clock, everywhere. Positions: Swiss Ephemeris (Moshier) for true ingresses, Meeus mean elements for the mean cycles; periods are tropical means.')
     c.setFont('DejaVuSans',6); c.drawString(M,M,LIC)

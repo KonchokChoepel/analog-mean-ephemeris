@@ -175,7 +175,7 @@ def sheet_kind(s):
     code=s['code']; bs=E.bodies(code)
     if len(bs)==1:
         k={'D':'Solar year','G':'12 lunations','F':'Mercurial year','E':'Venusian year','C':'Martian year','B':'Jovian year','A':'Saturnian year','H':'Nodal cycle',
-           'I':'Uranian year','J':'Neptunian year','K':'Plutonian year'}[bs[0]]
+           'I':'Uranian year','J':'Neptunian year','K':'Plutonian year'}.get(bs[0],f'{E.NAMES[bs[0]]}’s year')
         return k+(f' · 1 box = 1 {Lg.box_word(s)}' if s['slow'] else '')
     if code in ('GF','GE'): return '12 lunations per year · as seen from Earth'
     if code[0]=='G': return '12 conjunctions per year'
@@ -196,11 +196,14 @@ def intro(s):
         ap=('apogee','perigee') if b=='D' else ('aphelion','perihelion')
         start=('Year begins at the March equinox (the Sun at 0° Aries).' if b=='D' else
                f'Year begins as {E.NAMES[b]} enters Cancer (heliocentric), Jupiter’s year marker: {E.JUPITERS[b]} of Jupiter’s cycles come within {abs(100*(float(E.period_days(b+b))/(E.JUPITERS[b]*float(E.period_days("BB")))-1)):.1f}% of one of {E.NAMES[b]}’s.' if b in E.OUTER else
+               f'Year begins as {E.NAMES[b]} enters Virgo (heliocentric); 3° Virgo is the mutual exaltation of Saturn and the outer planets, between whose orbits the centaurs travel. Its orbit is a centaur’s: good from 1950 to 2125, then to be measured again.' if b in E.CENTS else
                f'Year begins as {E.NAMES[b]} enters {sign} (heliocentric), the sign of its exaltation.')
         slow=f' One box is {Lg.box_phrase(s)}: {Lg.cross_off(s,sheetno("GG"))}.' if s['slow'] else ''
         sky=(' <b>In the sky:</b> the month is the Sun’s sign; its degree is (day − 1) ÷ days in the month × 30, in a 30-day month the day less one.' if b=='D' else
-             f' <b>In the sky:</b> {E.NAMES[b]} stands at the Sun’s degree ± its distance from the Sun on the {E.NAMES[b]}–Sun sheet ({sheetno(E.SUNPAIR[b])}).' if b in E.SUNPAIR else '')
-        return f'{start} Longest months are around the {E.ORD[hi-1]} month ({ap[0]}), shortest around the {E.ORD[lo-1]} ({ap[1]}). Months change very slowly: the back of this sheet says when.{slow}{sky}'
+             f' <b>In the sky:</b> {E.NAMES[b]} stands at the Sun’s degree ± its distance from the Sun on the {E.NAMES[b]}–Sun sheet ({sheetno(E.SUNPAIR[b])}).' if b in E.SUNPAIR else
+             f' <b>In the sky:</b> the back gives every meeting with the visible planets; the Heliomeridial Bridge gives {E.NAMES[b]}’s place from Earth.' if E.PACK else '')
+        chg=' Its months are timed on its present orbit.' if b in E.CENTS else ' Months change very slowly: the back of this sheet says when.'
+        return f'{start} Longest months are around the {E.ORD[hi-1]} month ({ap[0]}), shortest around the {E.ORD[lo-1]} ({ap[1]}).{chg}{slow}{sky}'
     a,b=bs
     sign=E.SIGNS[int(E.midpoint(code)//30)]
     if a=='G' and b in E.SUNPAIR:

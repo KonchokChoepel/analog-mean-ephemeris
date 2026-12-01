@@ -42,6 +42,19 @@ def segments(s):
     return segs
 
 
+def dist_by_sign(b):
+    """the pack's bodies: mean distance from the Sun (AU) in each heliocentric sign, sampled along the orbit (for the view from Earth)"""
+    acc = [[] for _ in range(12)]; P = float(E.period_days(b + b)); t0 = E.EPOCH_JD
+    for k in range(1440):
+        jd = t0 + P * k / 1440
+        if b in E.CENT: lon, r = E.cent_lon(b, jd, True)
+        else:
+            e0, e1, w0, w1 = E.ORBIT[b]; tt = E.T(jd); e = e0 + e1 * tt; w = (w0 + w1 * tt) % 360
+            lon = E.true_lon(b, jd); nu = np.radians(lon - w); r = E.RADIUS[b] * (1 - e * e) / (1 + e * np.cos(nu))
+        acc[int(lon // 30) % 12].append(float(r))
+    return [round(sum(v) / len(v), 2) if v else None for v in acc]
+
+
 def main(out):
     sheets = []
     for s in E.all_sheets():
@@ -52,7 +65,8 @@ def main(out):
         y_ep = Lg.Ledger(s).year_of(dt.date(2025, 12, 8))
         held = [m for y, m in segs if y <= y_ep][-1]
         assert held == list(s['months']), (s['code'], 'printed months must hold at the epoch')
-        sheets.append(dict(no=s['no'], code=s['code'], title=s['title'], slow=s['slow'], bl=s['boxl'],
+        extra = dict(dist=dist_by_sign(s['code'][0]), gl=E.GLYPH[s['code'][0]]) if E.PACK else {}
+        sheets.append(dict(**extra, no=s['no'], code=s['code'], title=s['title'], slow=s['slow'], bl=s['boxl'],
                            mid=(E.midpoint(s['code']) if s['code'][0] != s['code'][1] else float(E.EXALT[s['code'][0]])),
                            base=base, a0=st['hour'] - 1, d=s['des']['d'], s=s['des']['s'],
                            tiers=[[int(N), int(c)] for N, c in s['des']['tiers']], segs=segs,

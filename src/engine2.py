@@ -39,6 +39,7 @@ ORBIT = {'F':(0.20563175,0.000020406,77.456119,1.5564775),'E':(0.00677188,-0.000
 # ---------------- the invisible planet pack (optional): Uranus I, Neptune J, Pluto K
 PACK = os.environ.get('AME_PACK','')=='invisible'
 OUTER = ('I','J','K')
+CENTS = ('L','P','Q','M','N','R')     # Chiron, Chariklo, Asbolus, Pholus, Nessus, Hylonome: by period
 JUPITERS = {'I':7,'J':14,'K':21}      # whole Jupiter cycles nearest each one: the reason for Jupiter's marker
 if PACK:
     NAMES.update(I='Uranus',J='Neptune',K='Pluto'); GLYPH.update(I='♅',J='♆',K='♇')
@@ -48,6 +49,25 @@ if PACK:
     ORBIT.update(I=(0.04638122,-0.000027293,173.005291,1.4863790),J=(0.00945575,0.000006033,48.120276,1.4262957),
                  K=(0.2504384,0.0001859,224.9871796,1.4102683))
     RADIUS.update(I=19.189165,J=30.069923,K=39.482)
+# the centaurs (optional pack): JPL Small-Body Database osculating elements, heliocentric ecliptic J2000,
+# epoch JD 2461200.5 (9 Jun 2026): e, a (AU), i, node, perihelion argument, mean anomaly (deg), sidereal period (d).
+# Their orbits are reshaped by Saturn, Uranus and Neptune: good for this era; re-measure every few centuries.
+CENT_EPOCH = 2461200.5
+CENT = {'L':('Chiron',  .3797656311453571,13.68426760850124, 6.930574468846328,209.2961258613147,339.2878326589729,216.7198966018106,18489.73832227898),
+        'P':('Chariklo',.1708195854003942,15.73437332078415,23.43190431353433, 300.4768909592962,241.2066068296425,130.0890828375457,22796.73244821369),
+        'Q':('Asbolus', .6173477845441102,18.05538325863325,17.61794439245444,   6.071492125526565,290.4882833178889,112.3214546365659,28022.60429522473),
+        'M':('Pholus',  .574687297345862, 20.28965436859272,24.76068786783861, 119.2863897155665,354.7809055877317,136.5004029381056,33381.84992120905),
+        'N':('Nessus',  .5183868586909086,24.50511638516284,15.65459788833251,  31.25704516888737,170.3580626917882,102.1502944814468,44308.14630968574),
+        'R':('Hylonome',.2466388431178337,24.94639898718384, 4.144566098499054,178.1818133924658,  5.379027768059655,90.24743668201118,45510.35497699735)}
+PRECESSION = 1.3969713          # general precession in longitude, deg per Julian century: J2000 frame -> of date
+CGLYPH = {'L':'⚷','P':'Ck','Q':'As','M':'Ph','N':'Ns','R':'Hy'}
+if PACK:
+    for b,(nm,e,a,inc,om,w,ma,per) in CENT.items():
+        n=360/per
+        NAMES[b]=nm; GLYPH[b]=CGLYPH[b]
+        EXALT[b]=153            # 3° Virgo: the mutual exaltation of Saturn and the outer planets, which the centaurs join
+        L_ep=(om+w+ma)%360; MEAN[b]=((L_ep-n*(CENT_EPOCH-J2000))%360,n*36525+PRECESSION)
+        ORBIT[b]=(e,0.0,(om+w)%360,PRECESSION); RADIUS[b]=a
 # ---------------- empirical (blind) edition: same numbers, codes only
 EMP = os.environ.get('AME_EDITION','')=='empirical'
 LETTERS = list('abcdefghijkl')
@@ -68,7 +88,7 @@ def elongation(b,theta):
     """mean distance from the Sun seen from Earth (deg, + east / evening), theta = mean separation planet - Sun"""
     return geo_offsets(b,theta)[0]
 SUNPAIR={'F':'FD','E':'ED','C':'DC','B':'DB','A':'DA'}
-if PACK: SUNPAIR.update(I='DI',J='DJ',K='DK')
+# (the pack's bodies have no Sun pair sheets: their meetings tables and the Bridge give the sky)
 NO_MOONSHIFT=('A','I','J','K')      # slow and far: the Moon meets them on the 1st itself, no ☽ figure
 def sunpair_sep(s,t):
     """mean planet - Sun separation (deg) at box t (0-based) of a Sun-planet sheet"""
@@ -98,7 +118,18 @@ def visible_lon(b,jd):
 def mean_lon(b,jd):
     a,n = MEAN[b]; return (a+n*T(jd))%360
 def rate(b): return MEAN[b][1]/36525          # deg/day, of date (tropical)
+def cent_lon(b,jd,dist=False):
+    """a centaur's true heliocentric longitude of date: Kepler's equation on its 3D orbit (JPL elements), precessed"""
+    nm,e,a,inc,om,w,ma,per=CENT[b]
+    M=math.radians((ma+360/per*(jd-CENT_EPOCH))%360); E=M
+    for _ in range(60): E=E-(E-e*math.sin(E)-M)/(1-e*math.cos(E))
+    nu=2*math.atan2(math.sqrt(1+e)*math.sin(E/2),math.sqrt(1-e)*math.cos(E/2)); r=a*(1-e*math.cos(E))
+    u=nu+math.radians(w); O=math.radians(om); I=math.radians(inc)
+    x=r*(math.cos(O)*math.cos(u)-math.sin(O)*math.sin(u)*math.cos(I)); y=r*(math.sin(O)*math.cos(u)+math.cos(O)*math.sin(u)*math.cos(I))
+    lon=(math.degrees(math.atan2(y,x))+PRECESSION*T(jd))%360
+    return (lon,r) if dist else lon
 def true_lon(b,jd):
+    if b in CENT: return cent_lon(b,jd)
     if b=='D': return swe.calc_ut(jd,swe.SUN,swe.FLG_MOSEPH)[0][0]
     return swe.calc_ut(jd,SWE[b],swe.FLG_MOSEPH|swe.FLG_HELCTR)[0][0]
 
@@ -110,11 +141,11 @@ def sheets36():
 def pack_sheets():
     """the invisible planet pack, numbered on from 37: the three own cycles, their pairs with the Moon to Saturn,
     with each other, then with the Nodes (Nodes last)"""
-    return [o+o for o in OUTER]+[x+o for x in ORDER[:7] for o in OUTER]+['IJ','IK','JK']+[o+'H' for o in OUTER]
+    return [o+o for o in OUTER+CENTS]
 def sheets(): return pack_sheets() if PACK else sheets36()
 OF='· invisible pack' if PACK else 'of 36'
 def number(code):
-    return 36+pack_sheets().index(code)+1 if any(b in OUTER for b in code) else sheets36().index(code)+1
+    return 36+pack_sheets().index(code)+1 if any(b in OUTER+CENTS for b in code) else sheets36().index(code)+1
 def bodies(code): return [code[0]] if code[0]==code[1] else [code[0],code[1]]
 def title(code):
     if EMP: return f'Cycle {code}'
@@ -142,7 +173,7 @@ def boxl(code):
     """New Moons per box: 0 on a day sheet, 1 on a slow sheet; on the invisible pack the smallest of 1, 3 (a season
     of the Moon sheet), 6 (a half-year) or 12 (a Moon year) that keeps the year within 600 boxes"""
     if not is_slow(code): return 0
-    if not any(b in OUTER for b in code): return 1
+    if not any(b in OUTER+CENTS for b in code): return 1
     n=period_days(code)/SYNODIC
     for m in (1,3,6,12):
         if n/m<=MAX_BOXES: return m
@@ -295,11 +326,27 @@ def kepler_fracs(b,start_deg,jd=EPOCH_JD):
     E=np.arctan2(np.sqrt(1-e*e)*np.sin(nu),e+np.cos(nu)); M=E-e*np.sin(E)
     dM=np.diff(np.unwrap(M)); dM=np.where(dM<0,dM+2*np.pi,dM)
     return dM/(2*np.pi), e, w
+CENT_FR={}
+def cent_fracs(b):
+    """a centaur's twelve 30° signs from Virgo, each as a share of its cycle: timed on its 3D orbit"""
+    if b not in CENT_FR:
+        P=float(period_days(b+b)); s0=(EXALT[b]//30)*30
+        t0=find_last(lambda j: wrap(cent_lon(b,j)-s0),EPOCH_JD,P*1.05,n=8000); ts=[t0]
+        for k in range(1,12):
+            tg=(s0+30*k)%360; f=lambda j: wrap(cent_lon(b,j)-tg); a,c=ts[-1],ts[-1]+1
+            while f(c)<0: a,c=c,c+P/400
+            for _ in range(60):
+                m=(a+c)/2
+                if f(m)<0: a=m
+                else: c=m
+            ts.append((a+c)/2)
+        ts.append(t0+P); CENT_FR[b]=np.diff(np.array(ts))/P
+    return CENT_FR[b]
 def apsidal_months(b,d,p,jd=EPOCH_JD):
     """the month-length rule for a single planet: each 30-degree sign sized by the time the body takes to
     cross it (Kepler, elements at jd), each boundary at the whole unit nearest the mean cycle p; the last
     month takes what is left of the short year d, and in a long year the intercalary box completes it"""
-    fr,_,_=kepler_fracs(b,(EXALT[b]//30)*30,jd)
+    fr=cent_fracs(b) if b in CENT else kepler_fracs(b,(EXALT[b]//30)*30,jd)[0]
     cut=[int(x) for x in np.rint(np.cumsum(fr*float(p)))[:11]]+[int(d)]
     return [y-x for x,y in zip([0]+cut[:-1],cut)]
 def time_to(b,start_deg,deg,P):
@@ -308,6 +355,15 @@ def time_to(b,start_deg,deg,P):
     def M(th):
         nu=math.radians(th-w); E=math.atan2(math.sqrt(1-e*e)*math.sin(nu),e+math.cos(nu)); return E-e*math.sin(E)
     dM=(M(deg)-M(start_deg))%(2*math.pi); return dM/(2*math.pi)*P
+def cent_time_to(b,deg):
+    """days from a centaur's Virgo ingress to longitude deg, on its 3D orbit"""
+    P=float(period_days(b+b)); t0=anchor(b+b); f=lambda j: wrap(cent_lon(b,j)-deg); a,c=t0,t0+1
+    while f(c)<0: a,c=c,c+P/2000
+    for _ in range(60):
+        m=(a+c)/2
+        if f(m)<0: a=m
+        else: c=m
+    return (a+c)/2-t0
 def midpoint(code):
     a,b=EXALT[code[0]],EXALT[code[1]]; return (a+wrap(b-a)/2)%360
 def months(code):
@@ -343,7 +399,8 @@ def exalt_box(code):
     bs=bodies(code); m=months(code); u=float(unit(code))
     if len(bs)==1:
         b=bs[0]; deg=EXALT[b]; s0=(deg//30)*30
-        if b in ORBIT: t=time_to(b,s0,deg,float(period_days(code)))/u
+        if b in CENT: t=cent_time_to(b,deg)/u
+        elif b in ORBIT: t=time_to(b,s0,deg,float(period_days(code)))/u
         elif b=='G': t=(deg-s0)/30*m[0]
         else: t=(s0+30-deg)/30*m[0]      # Nodes: backwards from 30° of the sign
         label=f'{deg-s0}° {SIGNS[deg//30]}'

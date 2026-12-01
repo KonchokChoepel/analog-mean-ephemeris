@@ -33,36 +33,35 @@ def ratio(b):
 def intro_text():
     if E.EMP:
         return [
-            '<b>An optional addition.</b> Thirty further cycles, numbered 37 to 66, kept by the same rules as the 36 and counted on the same days. '
-            'Nothing in the 36 changes. Three new single cycles, II, JJ and KK; then each of them paired with GG to AA, with each other, and with HH.',
-            '<b>Start points.</b> II, JJ and KK each begin at sector d, at the start point of cycle BB; their pairs begin where the 36’s pairs do, '
-            'at the midpoint of the two start points.',
-            f'<b>Boxes.</b> A box holds as many months of cycle GG as keeps the year within {E.MAX_BOXES} boxes: one GG month, a GG season (three: cross off on day 1 of '
-            'months 1, 4, 7 and 10 of cycle GG), a GG half-year (six: months 1 and 7) or a GG year (twelve).',
-            '<b>Using it.</b> As the 36: set each sheet from its Lifetime Table, cross off one box a day (or at each box’s start) and write the entries first. '
-            'The key to the three new codes is the last page of this set, to be sealed with the rest.']
+            '<b>An optional addition.</b> Nine further single cycles, 37 to 45, kept by the same rules as the 36 and counted on the same days. Nothing in the 36 changes.',
+            '<b>Start points.</b> II, JJ and KK begin at sector d, the start point of BB; LL to RR at the midpoint of the start points of AA and of II, JJ or KK, 3° into sector f.',
+            f'<b>Boxes.</b> A box holds as many months of cycle GG as keeps the year within {E.MAX_BOXES} boxes: here a GG season (three: cross off on day 1 of '
+            'months 1, 4, 7 and 10 of cycle GG) or a GG half-year (six: months 1 and 7).',
+            '<b>Meetings, not pairs.</b> Instead of a pair calendar with each of the 36, the back of each sheet lists the day its degree and each other cycle’s stand 0, 90, 180 '
+            'or 270 apart, read off the printed sheets. The key to the new codes is the last page of this set, to be sealed with the rest.']
     j = {b: E.JUPITERS[b] for b in E.OUTER}
     return [
-        '<b>An optional addition.</b> The 36 calendars are complete: the visible planets carry the meanings. This pack adds a further perspective, the three planets beyond '
-        'Saturn, counted by the same rules on the same days, as calendars 37 to 66. It corrects nothing in the 36.',
-        f'<b>The year marker.</b> No cycle of the three, compressed, matches an existing calendar; each comes close to a whole number of Jupiter’s: Uranus {j["I"]} '
-        f'({ratio("I"):+.1f}%), Neptune {j["J"]} ({ratio("J"):+.1f}%), Pluto {j["K"]} ({ratio("K"):+.1f}%). So all three take Jupiter’s marker: the year begins as the planet '
-        'enters Cancer (heliocentric), and the heavy box is 15° Cancer. Each sheet counts the planet’s own mean cycle, so the marker never drifts. Every pair begins at its '
-        'mean conjunction in the sign of the mutual exaltation, as in the 36, with 15° Cancer standing for the three.',
-        f'<b>Boxes.</b> The slow sheets count New Moons. Out here a cycle runs to thousands of them, so a box holds as many as keeps the year within {E.MAX_BOXES} boxes: one New '
-        'Moon; a season, three (cross off a box on the 1st of months 1, 4, 7 and 10 of the Moon sheet); a half-year, six (months 1 and 7); or a Moon year, twelve (the Moon '
-        'sheet’s new year). Uranus counts seasons, Neptune and Pluto half-years, Neptune–Pluto Moon years.',
-        '<b>In the sky.</b> Sun–Uranus, Sun–Neptune and Sun–Pluto print each planet’s distance from the Sun as seen from Earth, as the visible Sun pairs do; '
-        '180 is opposition, when the planet is retrograde and best placed. The Moon meets all three on the 1st of the Moon pair’s month: like Saturn, they need no ☽ figure. '
-        'Degrees as in the 36: (day − 1) ÷ days in the month × 30. The Heliomeridial Bridge takes the three to the Earth’s view.',
-        '<b>Orbs.</b> Pluto’s orbit is the most oval: its true place stands up to 29° from its mean, so orbs on its sheets run to years. Its own year still begins at '
-        'the true ingress, and its months follow the oval. Pluto’s mean motion is fitted to the Swiss Ephemeris over 2900 BCE to 2990 CE; Uranus and Neptune use Meeus.',
+        '<b>An optional addition.</b> The 36 calendars are complete: the visible planets carry the meanings. This pack adds a further perspective, nine bodies beyond '
+        'Saturn’s reach, counted by the same rules on the same days, as calendars 37 to 45: Uranus, Neptune and Pluto, and the six centaurs astrologers use, '
+        'Chiron, Chariklo, Asbolus, Pholus, Nessus and Hylonome. It corrects nothing in the 36.',
+        '<b>Meetings, not pairs.</b> A pair calendar counts what two own sheets already show: subtract one degree from the other. So instead of dozens more calendars, '
+        'the back of each sheet lists every meeting with the visible bodies, the day the two sheets stand 0° (☌), 90° (□) or 180° (☍) apart: the Sun, Mercury, Venus and Mars '
+        'over the Date Finder’s two years, Jupiter, Saturn and the Nodes over a hundred. The Moon meets each one once a month, when her place reaches its degree.',
+        f'<b>Year markers.</b> Uranus, Neptune and Pluto each come close to a whole number of Jupiter’s cycles, {j["I"]} ({ratio("I"):+.1f}%), {j["J"]} ({ratio("J"):+.1f}%) and '
+        f'{j["K"]} ({ratio("K"):+.1f}%), so they take Jupiter’s marker: the year begins as each enters Cancer, the heavy box at 15°. The centaurs travel between Saturn and '
+        'the outer planets, and take the mutual exaltation of the two: the year begins as each enters Virgo, the heavy box at 3° Virgo.',
+        f'<b>Boxes.</b> The slow sheets count New Moons; out here a box holds as many as keeps the year within {E.MAX_BOXES} boxes: a season, three (cross off a box on the 1st of '
+        'months 1, 4, 7 and 10 of the Moon sheet), or a half-year, six (months 1 and 7). Degrees as in the 36: (day − 1) ÷ days in the month × 30. '
+        'The Heliomeridial Bridge takes every one of the nine to the Earth’s view.',
+        '<b>Orbits.</b> Uranus and Neptune: Meeus. Pluto: fitted to the Swiss Ephemeris over 2900 BCE to 2990 CE; its true place stands up to 29° from its mean. '
+        'The centaurs: JPL’s orbits of 2026, timed on their tilted, oval paths. Saturn, Uranus and Neptune keep reshaping them, so their sheets hold from 1950 to 2125 '
+        '(Chiron within 3½° of the Swiss Ephemeris) and are then to be measured again.',
     ]
 
 def intro(c, size):
     W, H = size; M = 30 if size == A4 else 40; k = 1.0 if size == A4 else 1.35
-    band(c, M, H - M, W - 2*M, 54*k, 'THE INVISIBLE PLANET PACK', 'calendars 37–66' + ('' if E.EMP else ' · Uranus, Neptune, Pluto'),
-         None, None, '' if E.EMP else '♅ ♆ ♇', tsize=20*k)
+    band(c, M, H - M, W - 2*M, 54*k, 'THE INVISIBLE PLANET PACK', 'calendars 37–45' + ('' if E.EMP else ' · Uranus, Neptune, Pluto and the centaurs'),
+         None, None, '' if E.EMP else '♅ ♆ ♇ ⚷', tsize=20*k)
     y = H - M - 54*k - 14
     for t in intro_text():
         y -= para(c, t, M, y, W - 2*M, size=8.6*k, leading=11.6*k) + 7*k
@@ -85,9 +84,10 @@ def key(c):
     W, H = A4; M = 40
     c.setFont('DejaVuSans-Bold', 14); c.drawString(M, H - M - 10, 'SEALED KEY · invisible pack · open only when the analysis is written down')
     y = H - M - 40
-    lines = ['II  Uranus     JJ  Neptune     KK  Pluto  (the other letters as in the key to the 36)',
+    lines = ['II Uranus · JJ Neptune · KK Pluto · LL Chiron · PP Chariklo · QQ Asbolus · MM Pholus · NN Nessus · RR Hylonome (the other letters as in the key to the 36)',
              'Start point of II, JJ and KK: entering sector d (Cancer), the start point of BB (Jupiter), whose cycle each comes close to a whole multiple of.',
-             'Pairs begin at the mean conjunction in the sign of the two start points’ midpoint.']
+             'Start point of the centaurs: entering sector f (Virgo); 3° Virgo is the mutual exaltation of Saturn (AA) and the outer planets.',
+             'Meetings: conjunction 0, square 90 and 270, opposition 180.']
     for l in lines:
         y -= para(c, l, M, y, W - 2*M, size=10) + 8
 
@@ -103,22 +103,26 @@ def build_a3(out):
     c.save()
 
 def build_a4(out):
-    """the A4 black-and-white set: the introduction, the 30 calendars (and, empirical, the key on a sheet of its own)"""
-    import tempfile, build_calendars as BC
-    from pypdf import PdfReader, PdfWriter
-    d = tempfile.mkdtemp(); i, cal = os.path.join(d, 'i.pdf'), os.path.join(d, 'c.pdf')
-    c = canvas.Canvas(i, pagesize=A4); intro(c, A4); c.showPage()
-    if E.EMP: key(c); c.showPage()
-    c.save(); BC.build(cal)
-    w = PdfWriter(); ip = PdfReader(i).pages
-    w.add_page(ip[0]); w.add_blank_page(width=A4[0], height=A4[1])
-    for p in PdfReader(cal).pages: w.add_page(p)
+    """the A4 black-and-white set: the introduction, then each calendar with its meetings beneath (empirical: the key on a sheet of its own)"""
+    import build_calendars as BC
+    c = canvas.Canvas(out, pagesize=A4)
+    c.setTitle('The 36 Calendar Analog Ephemeris · The Invisible Planet Pack' + (' · Empirical Edition' if E.EMP else '') + ' · A4 black and white')
+    c.setAuthor('Aidan John Walsh')
+    intro(c, A4); c.showPage(); c.showPage()
+    W, H = A4; M = BC.M
+    for s in E.all_sheets():
+        hh = BC.half_h()
+        BC.sheet(c, s, H - M, hh)
+        c.setDash(3, 3); c.setLineWidth(0.5); y = H - M - hh - BC.GAP / 2; c.line(M, y, W - M, y); c.setDash()
+        y = H - M - hh - BC.GAP
+        c.setFont('DejaVuSans-Bold', 9); c.drawString(M, y - 10, ('MEETINGS · ' + s['code']) if E.EMP else f"MEETINGS · {s['glyphs']} {s['title']}")
+        c.setLineWidth(0.8); c.line(M, y - 14, W - M, y - 14)
+        SH.meetings_block(c, s, M, y - 20, W - 2*M, hh - 26)
+        c.setFont('DejaVuSans', 5.8); c.drawCentredString(W/2, M - 13, '© 2026 Aidan John Walsh · CC BY-SA 4.0 · github.com/KonchokChoepel/analog-mean-ephemeris')
+        c.showPage()
     if E.EMP:
-        if len(w.pages) % 2: w.add_blank_page(width=A4[0], height=A4[1])
-        w.add_page(ip[1]); w.add_blank_page(width=A4[0], height=A4[1])
-    w.add_metadata({'/Title': 'The 36 Calendar Analog Ephemeris · The Invisible Planet Pack' + (' · Empirical Edition' if E.EMP else '') + ' · A4 black and white',
-                    '/Author': 'Aidan John Walsh'})
-    w.write(out)
+        c.showPage(); key(c); c.showPage(); c.showPage()
+    c.save()
 
 if __name__ == '__main__':
     {'a3': build_a3, 'a4': build_a4}[sys.argv[1]](sys.argv[2])
